@@ -7,8 +7,8 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-// Google Analytics 4 measurement ID. Empty string disables the tag.
-const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
+// Google tag for the GA4 property "tasteskill.org" (web stream https://tasteskill.org).
+const GA_ID = 'GTM-NJGRQ7P2';
 ---
 <!doctype html>
 <html lang="en">
@@ -36,12 +36,11 @@ const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
     />
     {GA_ID && (
       <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
-        <script is:inline define:vars={{ GA_ID }}>
+        <script async is:inline src={`https://www.googletagmanager.com/gtm.js?id=${GA_ID}`}></script>
+        <script is:inline>
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
-          gtag('config', GA_ID);
         </script>
       </>
     )}
