@@ -1,0 +1,414 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+const checked = '29 Nov 2026';
+
+const installCmd = 'npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"';
+
+const steps = [
+  { t: 'Deal tokens and a layout', d: 'start.mjs deals a palette for the trade and a Google Fonts pairing; layout/deal.mjs picks one of eleven hero layouts' },
+  { t: 'Start from one system', d: 'starter.html, system.css and layout.css set one section per screen at 1440×900 and equal left and right edges' },
+  { t: 'Show real UI and photos', d: 'Software pages get UI fragments from assets/ui; places and shops get vetted photographs from photos.mjs' },
+  { t: 'Effects only where they fit', d: 'Shaders and scroll scenes are dealt only to software, tech and gaming pages, capped at four WebGL contexts' },
+  { t: 'Check in a real browser', d: 'consistency.mjs renders the page in headless Chrome at 1440, 1024, 768 and 390 and prints PASS, WARN or FAIL' },
+];
+
+const tools = [
+  ['scripts/start.mjs', 'Deals a palette and a Google Fonts pairing for the page kind and prints the <head> links and :root tokens'],
+  ['assets/layout/deal.mjs', 'Deals one of eleven tested hero layouts; check.mjs stress-tests it with long headlines'],
+  ['scripts/photos.mjs', 'Deals vetted photographs by trade, enforces image weight and writes the footer credit line'],
+  ['scripts/icons.mjs', 'Resolves real brand and interface icons into local SVG files'],
+  ['scripts/effects.mjs, moments.mjs', 'Shader grounds for tech, gaming and software pages, and the moments for every kind'],
+  ['scripts/gate.mjs, copy-lint.mjs', 'The finish gate (also a Stop hook) and the copy linter it runs'],
+  ['scripts/consistency.mjs', 'The checker: headless Chrome over HTTP at 1440, 1024, 820, 768 and 390'],
+  ['scripts/perf.mjs, shoot.mjs', 'Page weight and speed, plus full-page and per-section screenshots'],
+];
+
+const kinds = [
+  ['software', 'Apps, SaaS, AI, developer tools, fintech', true],
+  ['gaming', 'Games (type software, site-kind gaming)', true],
+  ['tech', 'Hardware and technical devices', true],
+  ['product', 'Every other physical product or brand', false],
+  ['service', 'Service firms and studios', false],
+  ['place', 'Cafes, shops, hotels, venues', false],
+];
+
+const moved = [
+  ['high-end-visual-design, minimalist-ui, industrial-brutalist-ui, gpt-taste, stitch-design-taste, design-taste-frontend-v1, design-taste-frontend-v2-experimental', 'Leonxlnx/taste-skill-classics', 'https://github.com/Leonxlnx/taste-skill-classics'],
+  ['imagegen-frontend-web, imagegen-frontend-mobile, brandkit, image-to-code', 'Leonxlnx/imagegen-skills', 'https://github.com/Leonxlnx/imagegen-skills'],
+  ['redesign-existing-projects', 'Folded into design-taste-frontend', ''],
+  ['full-output-enforcement', 'Removed; see Leonxlnx/unlazy', 'https://github.com/Leonxlnx/unlazy'],
+];
+
+const faqs = [
+  {
+    q: 'Is this the official Taste Skill website',
+    a: ['No. tasteskill.org is an independent, educational page with no relation to the Taste Skill authors or their GitHub repository. The official site is <a class="inline-link" href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a> and the source is <a class="inline-link" href="' + REPO + '" rel="noopener">Leonxlnx/taste-skill</a>.'],
+  },
+  {
+    q: 'What does it need on my machine',
+    a: ['Node 22 or newer and an installed Chrome, Edge or Chromium. Set <code class="i">CHROME_PATH</code> if the browser sits in a non-standard place. ffmpeg on the PATH is optional and only used for WebP output and the phone crop of a hero photograph. It installs nothing and needs no API keys.'],
+  },
+  {
+    q: 'Does it work with Astro, React, Vue or Svelte',
+    a: ['Yes. An empty folder gets a static page from <code class="i">assets/starter.html</code>. An existing React, Vue, Svelte, Astro or Tailwind project is built in its own stack, with the kit served from the public folder. A Next.js brief is built as a static export. The browser checks run on the served or built page.'],
+  },
+  {
+    q: 'Where do the photographs come from',
+    a: ['From the skill\'s vetted library in <code class="i">assets/photos/photos.json</code>: bundled Wikimedia Commons WebP sets and Unsplash photographs, dealt by <code class="i">photos.mjs</code>. They are used as trade and material details or marked as draft stand-ins, never passed off as the client\'s own room, staff or product, and credited in one footer line.'],
+  },
+  {
+    q: 'When does a page get shaders or scroll effects',
+    a: ['Only on <code class="i">software</code>, <code class="i">tech</code> and <code class="i">gaming</code> pages, inside a four-context WebGL budget with static fallbacks for phones and reduced motion. Cafes, shops, studios and services stay on photographs, type and flat colour, with one hero entrance and one or two moments.'],
+  },
+  {
+    q: 'How do I update it',
+    a: ['Run the same install command again; the install name <code class="i">design-taste-frontend</code> did not change. With the Claude Code plugin, run <code class="i">/plugin update</code>. A clone linked with <code class="i">./install.sh</code> updates with <code class="i">git pull</code>.'],
+  },
+  {
+    q: 'Is there a Taste Skill token or coin',
+    a: ['No. The README states that Taste Skill has no official token, coin or crypto project, and any token using the author\'s name or project is unaffiliated.'],
+  },
+];
+
+const title = 'Taste Skill guide: install, scripts and screenshots (2.5.1)';
+const description = 'An independent guide to Taste Skill, the agent skill for building company websites: install commands, requirements, what its scripts print and screenshots captured from the kit.';
+---
+<Base title={title} description={description}>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="tasteskill.org home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f1b16"/><path d="M9 10h14M16 10v13" stroke="#f7f4ee" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="22" r="2.5" fill="#c2532a"/></svg>
+        tasteskill.org <small>guide</small>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#install">Install</a>
+        <a href="#run">Test run</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        <span class="gh-label">Source on GitHub</span><span class="sr-only">GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow rise"><span class="dot" aria-hidden="true"></span>Current release 2.5.1, out 7 Nov 2026</p>
+          <h1 class="rise rise-2">Taste Skill, read and run before you install it</h1>
+          <p class="lead rise rise-3">
+            Taste Skill is an open source Agent Skill that steers Claude Code, Codex and other coding agents toward finished company websites instead of a generic landing page.
+            This page covers the install commands, what its scripts printed when we ran them, and screenshots of the kit's own demo pages.
+          </p>
+          <div class="actions rise rise-3">
+            <a class="btn btn-primary" href="#install">Install commands</a>
+            <a class="btn btn-secondary" href="#screenshots">See the screenshots</a>
+          </div>
+          <dl class="facts">
+            <div><dt>GitHub stars</dt><dd>122.7k</dd></div>
+            <div><dt>Forks</dt><dd>8,283</dd></div>
+            <div><dt>License</dt><dd>MIT</dd></div>
+            <div><dt>Runtime</dt><dd>Node 22+</dd></div>
+          </dl>
+          <p class="muted" style="font-size:13px;margin:12px 0 0">Repository figures checked {checked}</p>
+        </div>
+        <figure class="fig">
+          <div class="frame">
+            <div class="frame-bar"><i></i><i></i><i></i><span>assets/layout/hero-split.html</span></div>
+            <img src="/shots/hero-split.webp" width="1200" height="750" alt="Split hero layout from the Taste Skill kit: a serif headline about coffee bar hire for weddings on the left, a photograph of a cappuccino and croissant on the right" fetchpriority="high" />
+          </div>
+          <figcaption class="figcap"><b>fig. 01</b><span>The kit's split hero demo, rendered by us in headless Chrome at 1440×900</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <aside class="notice" aria-label="Independence notice">
+      <div class="wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <p style="margin:0"><strong>Independent and educational.</strong> tasteskill.org is not the official site and has no relation to the Taste Skill authors or the Leonxlnx/taste-skill repository. The official site is <a class="inline-link" href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>.</p>
+      </div>
+    </aside>
+
+    <section class="block" id="install">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">01 · Install</span><h2>Three ways to install it</h2></div>
+          <p>The skill's install name is <code class="i">design-taste-frontend</code>. It has kept that name through 2.5, so running an install again upgrades an existing copy.</p>
+        </div>
+        <div class="install-grid">
+          <div>
+            <div class="card">
+              <h3>Any agent, with the skills CLI</h3>
+              <p>Uses Vercel's <code class="i">npx skills</code> CLI to copy the skill into your agent's skills folder</p>
+              <div class="cmd"><code>{installCmd}</code><button class="copy" type="button" data-copy={installCmd}>Copy</button></div>
+            </div>
+            <div class="card">
+              <h3>Claude Code plugin</h3>
+              <p>Run inside Claude Code. The skill is namespaced as <code class="i">taste-skill:</code> so it does not collide with other skills. <code class="i">/plugin update</code> upgrades it later.</p>
+              <div class="cmd plain"><code>/plugin marketplace add Leonxlnx/taste-skill</code><button class="copy" type="button" data-copy="/plugin marketplace add Leonxlnx/taste-skill">Copy</button></div>
+              <div class="cmd plain"><code>/plugin install taste-skill@taste-skill</code><button class="copy" type="button" data-copy="/plugin install taste-skill@taste-skill">Copy</button></div>
+            </div>
+            <div class="card">
+              <h3>Codex plugin</h3>
+              <p>Start a new Codex session afterwards so the skill loads</p>
+              <div class="cmd"><code>codex plugin marketplace add Leonxlnx/taste-skill</code><button class="copy" type="button" data-copy="codex plugin marketplace add Leonxlnx/taste-skill">Copy</button></div>
+              <div class="cmd"><code>codex plugin add taste-skill@taste-skill</code><button class="copy" type="button" data-copy="codex plugin add taste-skill@taste-skill">Copy</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:16px">What it needs</h3>
+            <ul class="req">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Node 22 or newer</strong>Every script is a plain Node file in the skill folder</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span><strong>Chrome, Edge or Chromium</strong>Used headless for the checker and screenshots. Set <code class="i">CHROME_PATH</code> for a non-standard install</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span><strong>ffmpeg, optional</strong>Only for WebP output and the phone crop of a hero photograph</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span><strong>No API keys</strong>It installs nothing. Network is used only for extra photographs, Google Fonts and brand icons</span></li>
+            </ul>
+            <p class="muted" style="font-size:14px;margin:16px 0 0">From a clone, <code class="i">./install.sh</code> symlinks the skill into Claude Code, <code class="i">--codex</code> into Codex, <code class="i">--all-agents</code> into both, so <code class="i">git pull</code> updates it in place</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="run">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">02 · Test run</span><h2>What the first command printed</h2></div>
+          <p>We cloned the repository on {checked} (macOS, Node 22.23) and ran the documented first step from an empty folder. The output below is copied as printed, with the long local path shortened to <code class="i">&lt;skill&gt;</code>.</p>
+        </div>
+        <div class="run-grid">
+          <div class="term">
+            <div class="term-bar"><i></i><i></i><i></i><span>zsh · test-run</span></div>
+<pre><span class="p">$</span> node &lt;skill&gt;/scripts/start.mjs deal --page software
+start: the finish gate is armed in ./test-run
+PALETTES (take the first; --trade &lt;trade&gt; deals the palettes made for the trade):
+  <span class="hl">charcoal-room-sage</span>   Charcoal and sage  bg #1c1c1c surface #262626
+                       ink #f1f1ef accent #8fa68e
+      near-black ground, muted green accent;
+      made for hardware, ai, fintech
+  green-mat-chocolate  Bone, green, chocolate  bg #e5e1d8 surface #dad5ca
+                       ink #2a1d17 accent #456f3a
+      warm stone ground, green accent;
+      made for cafe, bakery, restaurant, hotel, retail
+  blush-sage-slate     Blush, sage, slate  bg #a6b3bc surface #b2bdc5
+                       ink #1c1c1c accent #2c3620
+      cool putty ground, muted olive accent;
+      made for studio, wedding, agency, consumer-product
+TYPE for software (take the first; all Google Fonts):
+  <span class="hl">geist</span>      Geist + Geist Mono   (neo-grotesk; display 500)
+      suits: developer tools, AI, infrastructure, fintech
+  urbanist   Urbanist + DM Mono   (geometric; display 500)
+      suits: apps, fintech and consumer software
+  plex       IBM Plex Sans + IBM Plex Mono   (neo-grotesk)
+      suits: developer tools, security, data infrastructure
+
+then: node &lt;skill&gt;/scripts/start.mjs css --page software \
+  --palette &lt;id&gt; --type &lt;id&gt; --radius soft \
+  --history .taste-skill/history.json</pre>
+          </div>
+          <ol class="notes">
+            <li><strong>It arms a finish gate first</strong>The deal writes a <code class="i">.taste-skill/</code> folder in the working directory. From then on <code class="i">gate.mjs</code> must report <code class="i">GATE: PASS</code> before the agent may hand the page over.</li>
+            <li><strong>Palettes are dealt, not invented</strong>Three palettes come back with exact hex values and the trades they were made for. The agent is told to take the first. Add <code class="i">--trade cafe</code> to deal palettes made for that trade.</li>
+            <li><strong>Type is a fixed pairing</strong>For software it offered Geist, Urbanist and IBM Plex, each with a mono partner, all from Google Fonts, headlines at weight 400 or 500.</li>
+            <li><strong>The next command is printed for you</strong><code class="i">start.mjs css</code> turns the chosen ids into the <code class="i">&lt;head&gt;</code> font links and <code class="i">:root</code> tokens for the page.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="screenshots">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">03 · Screenshots</span><h2>What the kit's pages look like</h2></div>
+          <p>The first set we captured ourselves by serving the skill folder over HTTP and opening each demo file in headless Chrome at 1440×900. The second set are the example builds published in the repository.</p>
+        </div>
+        <div class="sheet">
+          <div class="sheet-label"><h3>Hero layouts and cards from the kit</h3><p>Captured {checked} from assets/layout and assets/ui</p></div>
+          <figure class="fig">
+            <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>assets/layout/hero-product.html</span></div>
+            <img src="/shots/hero-product.webp" width="1200" height="750" loading="lazy" alt="Product hero demo: headline 'Three roasts, sent every two weeks' above three bowls of coffee beans at different roast levels" /></div>
+            <figcaption class="figcap"><b>fig. 02</b><span>product layout: headline and actions above one wide photograph</span></figcaption>
+          </figure>
+          <figure class="fig">
+            <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>assets/layout/hero-statement.html</span></div>
+            <img src="/shots/hero-statement.webp" width="1200" height="750" loading="lazy" alt="Statement hero demo on a dark ground: headline 'Accounting for charities that keeps every grant apart' with four facts along the bottom" /></div>
+            <figcaption class="figcap"><b>fig. 03</b><span>statement layout: dark ground, serif headline, a row of plain facts</span></figcaption>
+          </figure>
+          <figure class="fig">
+            <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>assets/layout/hero-editorial.html</span></div>
+            <img src="/shots/hero-editorial.webp" width="1200" height="750" loading="lazy" alt="Editorial hero demo: a very large sans headline 'We design schools and libraries' with two pill-shaped architecture photographs set into the lines" /></div>
+            <figcaption class="figcap"><b>fig. 04</b><span>editorial layout: oversized type with photographs set into the lines</span></figcaption>
+          </figure>
+          <figure class="fig">
+            <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>assets/ui/cards.html</span></div>
+            <img src="/shots/ui-cards.webp" width="1200" height="750" loading="lazy" alt="Feature cards demo: headline about Relay, an assistant for online shops, above two cards about help center answers and helpdesk tickets" /></div>
+            <figcaption class="figcap"><b>fig. 05</b><span>feature cards gallery, nine layouts in light and dark</span></figcaption>
+          </figure>
+
+          <div class="sheet-label"><h3>Example builds from the repository</h3><p>examples/v2, photographs credited in the repo's CREDITS.md</p></div>
+          <figure class="fig">
+            <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>examples/v2/night-dates.webp</span></div>
+            <img src="/shots/night-dates.webp" width="1200" height="696" loading="lazy" alt="Nachtschicht, a techno night page: a grid of cyan-tinted archive photographs of a power station with black date tiles for 7 Nov and 5 Dec 2026" /></div>
+            <figcaption class="figcap"><b>fig. 06</b><span>Nachtschicht, a techno night, built on public-domain power-station photographs</span></figcaption>
+          </figure>
+          <figure class="fig">
+            <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>examples/v2/coffee-storefront.webp</span></div>
+            <img src="/shots/coffee-storefront.webp" width="1200" height="696" loading="lazy" alt="Bohne und Söhne coffee shop page: an illustrated dark storefront with the headline 'Twenty seats and a roaster' and a column of menu, beans, roast day, address and hours" /></div>
+            <figcaption class="figcap"><b>fig. 07</b><span>Bohne &amp; Söhne, a coffee shop and roastery in Leipzig-Plagwitz</span></figcaption>
+          </figure>
+          <figure class="fig">
+            <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>examples/v2/coffee-roast.webp</span></div>
+            <img src="/shots/coffee-roast.webp" width="1200" height="692" loading="lazy" alt="Roast section from the Bohne und Söhne example page" /></div>
+            <figcaption class="figcap"><b>fig. 08</b><span>the same coffee build, roast section</span></figcaption>
+          </figure>
+          <figure class="fig">
+            <div class="frame"><div class="frame-bar"><i></i><i></i><i></i><span>examples/v2/coffee-questions.webp</span></div>
+            <img src="/shots/coffee-questions.webp" width="1200" height="686" loading="lazy" alt="Questions section from the Bohne und Söhne example page" /></div>
+            <figcaption class="figcap"><b>fig. 09</b><span>the same coffee build, questions section</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="how">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">04 · How it works</span><h2>Five steps in every build</h2></div>
+          <p>You ask your agent to build or redesign a company site. It loads the skill, copies <code class="i">assets/</code> into the project, starts from <code class="i">starter.html</code>, and first classifies the business as software, gaming, tech, product, service or place.</p>
+        </div>
+        <ol class="steps">
+          {steps.map((s, i) => (
+            <li><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{s.t}</h3><p>{s.d}</p></li>
+          ))}
+        </ol>
+
+        <div class="two" style="margin-top:64px">
+          <div>
+            <h3 style="margin-bottom:16px">The scripts</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">File</th><th scope="col">What it does</th></tr></thead>
+                <tbody>
+                  {tools.map(([f, d]) => (<tr><td><code>{f}</code></td><td>{d}</td></tr>))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 style="margin-bottom:16px">Page kinds and effects</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Kind</th><th scope="col">Covers</th><th scope="col">Shaders</th></tr></thead>
+                <tbody>
+                  {kinds.map(([k, d, fx]) => (
+                    <tr><td><code>{k}</code></td><td>{d}</td><td class={fx ? 'yes' : 'no'}>{fx ? 'Yes' : 'No'}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="muted" style="font-size:14px;margin-top:16px">Check a built page with <code class="i">node scripts/consistency.mjs &lt;url or file&gt; --page &lt;kind&gt;</code></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="changes">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">05 · Releases</span><h2>What changed recently</h2></div>
+          <p>Summarised from the repository's CHANGELOG.md. 2.5.0 replaced the 2.1.x pipeline; 2.5.1 fixed what a 44-site test of 2.5.0 turned up.</p>
+        </div>
+        <ul class="log">
+          <li><time datetime="2026-11-07">2.5.1 · 7 Nov 2026</time><div><h3>Finish gate, motion on every page, palettes by trade</h3><p>Adds <code class="i">gate.mjs</code>, which ends on exactly one line such as <code class="i">GATE: PASS</code> or <code class="i">GATE: FAIL</code>. Every hero gets one entrance. <code class="i">start.mjs deal --trade</code> deals palettes made for that trade. The checker now reads accessible names, alt text, heading order and focus rings, and the kit's own page models pass it at 1440 and 390.</p></div></li>
+          <li><time datetime="2026-11-05">2.5.0 · 5 Nov 2026</time><div><h3>Complete rebuild around company websites</h3><p>One page system, strict business-kind routing so effects only reach tech and gaming pages, 19 HTML product UI fragments, curated photographs, and <code class="i">consistency.mjs</code> with over 100 browser checks replacing <code class="i">inspect.mjs</code> and <code class="i">lint.mjs</code>.</p></div></li>
+          <li><time datetime="2026-10-25">2.1.5 · 25 Oct 2026</time><div><h3>Community fixes</h3><p>Escaped text in charts and split headings, no lost screenshots when two widths share a class, keyboard access and accessible names for every control, and italic faces that actually load.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="moved">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">06 · Moved skills</span><h2>Looking for an older skill</h2></div>
+          <p>The repository now holds one skill. The others moved to their own repositories and kept their install names, so swap the repository URL in the install command.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Install names</th><th scope="col">Where it lives now</th></tr></thead>
+            <tbody>
+              {moved.map(([names, where, href]) => (
+                <tr><td style="white-space:normal">{names}</td><td>{href ? <a class="inline-link" href={href} rel="noopener">{where}</a> : where}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="cmd" style="max-width:820px;margin-top:24px"><code>npx skills add https://github.com/Leonxlnx/taste-skill-classics --skill "high-end-visual-design"</code><button class="copy" type="button" data-copy='npx skills add https://github.com/Leonxlnx/taste-skill-classics --skill "high-end-visual-design"'>Copy</button></div>
+      </div>
+    </section>
+
+    <section class="block" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="sec-num">07 · Questions</span><h2>Common questions</h2></div>
+          <p>Answers come from the repository's README and changelog as of {checked}. When the two disagree with this page, the repository is right.</p>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details>
+              <summary>{f.q}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <div class="ans">{f.a.map((p) => <p set:html={p} />)}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a class="brand" href="/">tasteskill.org</a>
+          <p style="margin-top:12px;max-width:30rem">An independent guide to Taste Skill, written for educational purposes. Not affiliated with, endorsed by or connected to the Taste Skill authors or the Leonxlnx/taste-skill GitHub repository.</p>
+        </div>
+        <div>
+          <h3>Official sources</h3>
+          <ul>
+            <li><a href={REPO} rel="noopener">Leonxlnx/taste-skill on GitHub</a></li>
+            <li><a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a></li>
+            <li><a href={`${REPO}/blob/main/CHANGELOG.md`} rel="noopener">Changelog</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>On this page</h3>
+          <ul>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#run">Test run</a></li>
+            <li><a href="#screenshots">Screenshots</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="fine">Screenshots show files from the Taste Skill repository (MIT License, copyright 2026 Leonxlnx). Photographs inside them come from Unsplash and Wikimedia Commons and are credited in the repository's examples/v2/CREDITS.md and assets/photos. Taste Skill is a name of its authors and is used here only to describe their project.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('button.copy').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+          btn.textContent = 'Copied';
+        } catch {
+          btn.textContent = 'Select and copy';
+        }
+        setTimeout(() => (btn.textContent = 'Copy'), 1600);
+      });
+    });
+  </script>
+</Base>
