@@ -287,3 +287,21 @@ code.i { font-size: 0.9em; background: var(--raised); padding: 1px 6px; border-r
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hero-grid > *, .run-grid > *, .install-grid > * { min-width: 0; }
 .req strong { display: block; }
+
+/* Guide pages */
+.guide { max-width: 920px; padding-top: 64px; padding-bottom: 64px; }
+.guide h1 { font-size: clamp(36px, 5vw, 56px); }
+.guide section { padding-top: 64px; scroll-margin-top: 16px; }
+.guide h2 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 16px; overflow-wrap: anywhere; }
+.guide h3 { margin: 32px 0 8px; }
+.guide .fig { margin: 24px 0; }
+.guide .fig img { border-radius: 12px; border: 1px solid var(--line-strong); }
+.guide .small-shot { max-width: 630px; }
+.guide .cmd { margin: 12px 0 16px; }
+.guide .small { font-size: 14px; margin-top: 16px; }
+.guide .narrow { max-width: 480px; margin: 16px 0 24px; }
+.guide li { margin-bottom: 8px; }
+.bad { color: #a32018; }
+.guide .script { margin: 0 0 24px; }
+.guide .script summary { cursor: pointer; color: var(--ink-2); font-size: 15px; }
+.guide .script pre { overflow-x: auto; background: var(--term-bg); color: var(--term-ink); border-radius: 10px; padding: 16px; font-size: 13px; }

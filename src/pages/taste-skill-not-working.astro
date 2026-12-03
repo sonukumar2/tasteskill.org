@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+const issue = (n: number) => `${REPO}/issues/${n}`;
+
+const script = "import sys, yaml\ntext = open(sys.argv[1], encoding=\"utf-8\").read().split(\"---\")[1]\ntry:\n    print(\"OK, loads as:\", yaml.safe_load(text)[\"name\"])\nexcept yaml.YAMLError as e:\n    print(\"FAILED:\", e.problem, \"| line\", e.problem_mark.line + 1, \"column\", e.problem_mark.column + 1)";
+
+const lookup = [
+  ['No matching skills found for: taste', 'Wrong install name', '#no-matching-skills'],
+  ['No matching skills found for: minimalist-ui', 'That skill moved to another repository', '#moved-skill'],
+  ['Unknown skill: taste-skill:design-taste-frontend', 'Broken SKILL.md in 2.1.0 and 2.1.1', '#unknown-skill'],
+  ['Sync failed, or 1 plugin failed validation', 'Open bug on claude.ai', '#claude-ai'],
+  ['ZIP upload rejected', 'Too many files', '#claude-ai'],
+  ['It runs, but the design looks poor', 'Old version, or a brief it is not built for', '#poor-design'],
+];
+
+const releases = [
+  ['2.0.0', true], ['2.1.0', false], ['2.1.1', false], ['2.1.2', true], ['2.1.3', true],
+  ['2.1.4', true], ['2.1.5', true], ['2.5.0', true], ['2.5.1', true],
+];
+---
+<Base
+  title="Taste Skill not working: fixes by error message"
+  description="Taste Skill install and loading errors, reproduced in a terminal on 3 Dec 2026, with the fix for each one and a table of which releases fail to load."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/#screenshots">Screenshots</a>
+        <a href="/taste-skill-not-working/" aria-current="page">Fixes</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Taste Skill not working: find your error</h1>
+    <p class="lead">We reproduced the install errors on 3 December 2026 and ran the fixes. Where we could not test something, the section says so.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">What you see</th><th scope="col">Cause</th></tr></thead>
+        <tbody>
+          {lookup.map(([msg, cause, href]) => <tr><td style="white-space:normal"><a class="inline-link" href={href}>{msg}</a></td><td>{cause}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Tested on macOS with Node 22.23.5 and skills CLI 1.10.0, against repository commit 952435f. We installed into an empty project folder. The terminal images are recordings of those sessions, replayed in the xterm.js terminal to make the picture. Only the arrows were added. The "Agent detected" line appears because we ran the commands from inside Claude Code.</p>
+
+    <section id="no-matching-skills">
+      <h2>No matching skills found for: taste</h2>
+      <p>The repository is called taste-skill, but the skill inside it is called <code class="i">design-taste-frontend</code>. The <code class="i">--skill</code> flag only accepts the second name. The error lists the valid name on its last line.</p>
+      <figure class="fig"><img src="/shots/fix-1-wrong.webp" width="1834" height="536" alt="Terminal: installing with --skill taste ends in SKILLS_NO_MATCHING_SKILLS, and the last line lists design-taste-frontend as the available skill. Arrows point to all three" /></figure>
+      <p>Run this instead:</p>
+      <div class="cmd"><code>npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"</code></div>
+      <p>We added <code class="i">-a claude-code -y</code> to pick Claude Code and skip the prompts. Leave it off to choose your own agent. The second arrow shows where the skill landed.</p>
+      <figure class="fig"><img src="/shots/fix-2-right.webp" width="1834" height="1336" loading="lazy" alt="Terminal: the same command with design-taste-frontend installs one skill to .claude/skills/design-taste-frontend. Arrows point to the name and the folder" /></figure>
+      <p>This was first reported in <a class="inline-link" href={issue(28)} rel="noopener">issue 28</a>, when the repository held 12 skills. It now holds one.</p>
+    </section>
+
+    <section id="moved-skill">
+      <h2>No matching skills found for: minimalist-ui</h2>
+      <p>This skill used to be in the main repository. Installing it from there now gives the same error, because it moved to <code class="i">taste-skill-classics</code>. Keep the skill name and change the repository:</p>
+      <div class="cmd"><code>npx skills add https://github.com/Leonxlnx/taste-skill-classics --skill "minimalist-ui"</code></div>
+      <figure class="fig"><img src="/shots/fix-3-moved.webp" width="1834" height="1176" loading="lazy" alt="Terminal: installing minimalist-ui from taste-skill-classics succeeds. Arrows point to the repository name and the install folder" /></figure>
+      <p>The <a class="inline-link" href="/#moved">moved skills table</a> has the new home of every other one.</p>
+    </section>
+
+    <section id="unknown-skill">
+      <h2>Unknown skill: taste-skill:design-taste-frontend</h2>
+      <p>The plugin installs, yet Claude Code cannot find the skill. <a class="inline-link" href={issue(151)} rel="noopener">Issue 151</a> traced it to one unquoted colon in the header of <code class="i">SKILL.md</code> in 2.1.1. We downloaded that file from each tagged 2.x release and parsed its header with PyYAML.</p>
+      <figure class="fig"><img src="/shots/fix-5-yaml.webp" width="1834" height="248" loading="lazy" alt="Terminal: the 2.1.1 file fails at line 3 column 840, the 2.5.1 file loads as design-taste-frontend. Arrows point to both results" /></figure>
+      <details class="script"><summary>The script in the screenshot (fm.py)</summary><pre set:text={script} /></details>
+      <p>Version 2.1.0 fails at the same spot, which the issue does not mention:</p>
+      <div class="table-wrap narrow">
+        <table>
+          <thead><tr><th scope="col">Release</th><th scope="col">SKILL.md header</th></tr></thead>
+          <tbody>{releases.map(([v, ok]) => <tr><td>{v}</td><td class={ok ? 'yes' : 'bad'}>{ok ? 'Loads' : 'Fails at line 3, column 840'}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>If you are on 2.1.0 or 2.1.1, update the plugin and start a new session:</p>
+      <div class="cmd plain"><code>/plugin update</code></div>
+      <p class="muted small">We tested the files, not the plugin update itself. The command is the one the README gives.</p>
+    </section>
+
+    <section id="check">
+      <h2>Check what you have installed</h2>
+      <p>Run these from your project folder. The first shows which skills are installed and from which repository. The second prints the version.</p>
+      <div class="cmd"><code>npx skills list</code></div>
+      <div class="cmd"><code>head -4 .claude/skills/design-taste-frontend/SKILL.md | cut -c1-90</code></div>
+      <figure class="fig"><img src="/shots/fix-4-check.webp" width="1834" height="536" loading="lazy" alt="Terminal: npx skills list shows design-taste-frontend, and the file header shows tasteskill 2.5.1. Arrows point to both" /></figure>
+      <p>This covers project installs made with the skills CLI. A Claude Code plugin is stored elsewhere and will not be in this folder.</p>
+    </section>
+
+    <section id="claude-ai">
+      <h2>Sync failed, or 1 plugin failed validation, on claude.ai</h2>
+      <p>This one is not your mistake, and there was no released fix on 3 December 2026. The report in <a class="inline-link" href={issue(200)} rel="noopener">issue 200</a> quotes the full error and its cause:</p>
+      <figure class="fig small-shot"><img src="/shots/fix-7-issue200.webp" width="1260" height="444" loading="lazy" alt="Issue 200 text: the plugin requires .claude-plugin/plugin.json or strict false in marketplace.json. Arrows point to the error and the suggested fix" /></figure>
+      <p>We checked the main branch. <code class="i">.claude-plugin/plugin.json</code> returns a 404, and <code class="i">marketplace.json</code> has no <code class="i">strict</code> setting, so the cause described there is still present. A fix is waiting in <a class="inline-link" href={`${REPO}/pull/203`} rel="noopener">pull request 203</a>. <a class="inline-link" href={issue(243)} rel="noopener">Issue 243</a> reports "1 plugin failed validation" for the same marketplace, which may be the same bug.</p>
+      <h3>Uploading a ZIP will not get around it</h3>
+      <p>The person in issue 243 hit two upload limits: 30 MB and 200 files. We counted the installed skill folder alone, without the rest of the repository:</p>
+      <figure class="fig"><img src="/shots/fix-6-size.webp" width="1834" height="248" loading="lazy" alt="Terminal: the skill folder holds 1631 files and 36601022 bytes. Arrows point to both numbers" /></figure>
+      <p>That is 1,631 files and 36.6 MB, over both reported limits. Trimming images can fix the size but not the file count. Until the fix is merged, use Claude Code, where the install above worked.</p>
+      <p class="muted small">We did not test claude.ai ourselves. The limits are as reported in issue 243.</p>
+    </section>
+
+    <section id="poor-design">
+      <h2>It runs, but the design looks poor</h2>
+      <p>In <a class="inline-link" href={issue(173)} rel="noopener">issue 173</a>, someone asked for a text-to-speech web app built from a list of linked components and disliked the result. The maintainer's reply gives three things to try:</p>
+      <ol>
+        <li>Reinstall to get 2.5, which is a full rebuild, then start a new session.</li>
+        <li>Remember it is tuned for websites.</li>
+        <li>Describe the app as one page with its main tool, not as a list of components.</li>
+      </ol>
+      <p class="muted small">This is the maintainer's advice. We have not compared builds before and after it.</p>
+    </section>
+
+    <section>
+      <h2>Still stuck</h2>
+      <p>Search the <a class="inline-link" href={`${REPO}/issues?q=is%3Aissue`} rel="noopener">repository's issues</a> for your exact message. If you open a new one, include the output of the two commands under <a class="inline-link" href="#check">Check what you have installed</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors. The official site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>

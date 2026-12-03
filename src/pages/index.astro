@@ -87,6 +87,7 @@ const description = 'An independent guide to Taste Skill, the agent skill for bu
         <a href="#run">Test run</a>
         <a href="#screenshots">Screenshots</a>
         <a href="#how">How it works</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
         <a href="#faq">FAQ</a>
       </nav>
       <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">
@@ -111,7 +112,7 @@ const description = 'An independent guide to Taste Skill, the agent skill for bu
             <a class="btn btn-secondary" href="#screenshots">See the screenshots</a>
           </div>
           <dl class="facts">
-            <div><dt>GitHub stars</dt><dd>122.7k</dd></div>
+            <div><dt>GitHub stars</dt><dd>122,777</dd></div>
             <div><dt>Forks</dt><dd>8,283</dd></div>
             <div><dt>License</dt><dd>MIT</dd></div>
             <div><dt>Runtime</dt><dd>Node 22+</dd></div>
@@ -179,41 +180,35 @@ const description = 'An independent guide to Taste Skill, the agent skill for bu
       <div class="wrap">
         <div class="sec-head">
           <div><span class="sec-num">02 · Test run</span><h2>What the first command printed</h2></div>
-          <p>We cloned the repository on {checked} (macOS, Node 22.23) and ran the documented first step from an empty folder. The output below is copied as printed, with the long local path shortened to <code class="i">&lt;skill&gt;</code>.</p>
+          <p>We cloned the repository on {checked} (macOS, Node 22.23) and ran the documented first step from an empty folder. The output below is copied as printed, with two long local paths shortened to <code class="i">&lt;skill&gt;</code> and <code class="i">&lt;folder&gt;</code>. Scroll sideways for the long lines.</p>
         </div>
         <div class="run-grid">
           <div class="term">
             <div class="term-bar"><i></i><i></i><i></i><span>zsh · test-run</span></div>
 <pre><span class="p">$</span> node &lt;skill&gt;/scripts/start.mjs deal --page software
-start: the finish gate is armed in ./test-run
-PALETTES (take the first; --trade &lt;trade&gt; deals the palettes made for the trade):
-  <span class="hl">charcoal-room-sage</span>   Charcoal and sage  bg #1c1c1c surface #262626
-                       ink #f1f1ef accent #8fa68e
-      near-black ground, muted green accent;
-      made for hardware, ai, fintech
-  green-mat-chocolate  Bone, green, chocolate  bg #e5e1d8 surface #dad5ca
-                       ink #2a1d17 accent #456f3a
-      warm stone ground, green accent;
-      made for cafe, bakery, restaurant, hotel, retail
-  blush-sage-slate     Blush, sage, slate  bg #a6b3bc surface #b2bdc5
-                       ink #1c1c1c accent #2c3620
-      cool putty ground, muted olive accent;
-      made for studio, wedding, agency, consumer-product
-TYPE for software (take the first; all Google Fonts):
-  <span class="hl">geist</span>      Geist + Geist Mono   (neo-grotesk; display 500)
-      suits: developer tools, AI, infrastructure, fintech
-  urbanist   Urbanist + DM Mono   (geometric; display 500)
-      suits: apps, fintech and consumer software
-  plex       IBM Plex Sans + IBM Plex Mono   (neo-grotesk)
-      suits: developer tools, security, data infrastructure
+start: the finish gate is armed in &lt;folder&gt;; run start.mjs from the project folder (the one that holds the page)
+PALETTES (take the first; --trade &lt;trade&gt; deals the palettes made for the trade; ignore a "note" about layout):
+  charcoal-room-sage         Charcoal and sage  bg #1c1c1c surface #262626 ink #f1f1ef accent #8fa68e  [dark-neutral, photographic-neutral]
+      near-black ground, muted green accent; made for hardware, ai, fintech
+  green-mat-chocolate        Bone, green, chocolate  bg #e5e1d8 surface #dad5ca ink #2a1d17 accent #456f3a  [light-neutral, earth]
+      warm stone ground, green accent; made for cafe, bakery, restaurant, hotel, retail
+  blush-sage-slate           Blush, sage, slate  bg #a6b3bc surface #b2bdc5 ink #1c1c1c accent #2c3620  [pastel-fields, earth]
+      cool putty ground, muted olive accent; made for studio, wedding, agency, consumer-product
+  plan line 2: "palette charcoal-room-sage" and one sentence on why it fits the client: what in the trade its near-black ground and muted green accent answer (the room, the material, the goods; never a fact the brief does not give)
+TYPE for software (take the first; all Google Fonts; headlines 400 or 500, text 400, 500 for buttons and labels; sentence case, sizes come from system.css):
+  geist              Geist + Geist Mono  (neo-grotesk; display 500, tracking -4.5% at hero size, axis wght; precise, technical, calm)
+      suits: developer tools, AI, infrastructure, fintech: exact, plain and fast
+  urbanist           Urbanist + DM Mono  (geometric; display 500, tracking -4% at hero size, axis wght; friendly, precise)
+      suits: apps, fintech and consumer software: soft geometric forms
+  plex               IBM Plex Sans + IBM Plex Mono  (neo-grotesk; display 500, tracking -3.5% at hero size, axis wght; technical, trusted)
+      suits: developer tools, security, data infrastructure: engineered and sober
+  (a word or editorial hero needs a weight or width axis: deal again with --axis)
 
-then: node &lt;skill&gt;/scripts/start.mjs css --page software \
-  --palette &lt;id&gt; --type &lt;id&gt; --radius soft \
-  --history .taste-skill/history.json</pre>
+then: node &lt;skill&gt;/scripts/start.mjs css --page software --palette &lt;id&gt; --type &lt;id&gt; --radius soft --history .taste-skill/history.json</pre>
           </div>
           <ol class="notes">
-            <li><strong>It arms a finish gate first</strong>The deal writes a <code class="i">.taste-skill/</code> folder in the working directory. From then on <code class="i">gate.mjs</code> must report <code class="i">GATE: PASS</code> before the agent may hand the page over.</li>
-            <li><strong>Palettes are dealt, not invented</strong>Three palettes come back with exact hex values and the trades they were made for. The agent is told to take the first. Add <code class="i">--trade cafe</code> to deal palettes made for that trade.</li>
+            <li><strong>It arms a finish gate first</strong>The deal writes a <code class="i">.taste-skill/</code> folder in the working directory. According to the changelog, which we did not test, <code class="i">gate.mjs</code> must report <code class="i">GATE: PASS</code> before the agent may hand the page over.</li>
+            <li><strong>Palettes are dealt, not invented</strong>Three palettes come back with exact hex values and the trades they were made for. The agent is told to take the first. The changelog says <code class="i">--trade cafe</code> deals palettes made for that trade; we did not run that option.</li>
             <li><strong>Type is a fixed pairing</strong>For software it offered Geist, Urbanist and IBM Plex, each with a mono partner, all from Google Fonts, headlines at weight 400 or 500.</li>
             <li><strong>The next command is printed for you</strong><code class="i">start.mjs css</code> turns the chosen ids into the <code class="i">&lt;head&gt;</code> font links and <code class="i">:root</code> tokens for the page.</li>
           </ol>
@@ -390,6 +385,7 @@ then: node &lt;skill&gt;/scripts/start.mjs css --page software \
             <li><a href="#install">Install</a></li>
             <li><a href="#run">Test run</a></li>
             <li><a href="#screenshots">Screenshots</a></li>
+            <li><a href="/taste-skill-not-working/">Fixes by error message</a></li>
             <li><a href="#faq">FAQ</a></li>
           </ul>
         </div>
