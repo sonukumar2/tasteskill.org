@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+const issue = (n: number) => `${REPO}/issues/${n}`;
+const HELP = 'https://support.claude.com/en/articles/12512180-using-skills-in-claude';
+
+const recipe = `git clone --depth 1 https://github.com/Leonxlnx/taste-skill
+cd taste-skill/skills
+mkdir -p slim/design-taste-frontend/assets
+cp -R taste-skill/SKILL.md taste-skill/references taste-skill/library taste-skill/scripts slim/design-taste-frontend/
+cp -R taste-skill/assets/starter.html taste-skill/assets/system.css taste-skill/assets/system.js \\
+  taste-skill/assets/layout taste-skill/assets/motion taste-skill/assets/backgrounds taste-skill/assets/diagrams \\
+  slim/design-taste-frontend/assets/
+cd slim && zip -qr -X ../design-taste-frontend.zip design-taste-frontend`;
+
+const folders = [
+  ['assets/icons', '932', '3.4 MB', 'Left out'],
+  ['assets/photos', '67', '12.1 MB', 'Left out'],
+  ['assets/objects', '122', '6.3 MB', 'Left out'],
+  ['assets/moments', '90', '2.3 MB', 'Left out'],
+  ['assets/scenes', '61', '3.1 MB', 'Left out'],
+  ['assets/ui, components, effects', '260', '1.6 MB', 'Left out'],
+  ['assets/layout', '41', '5.2 MB', 'Kept'],
+  ['SKILL.md, references, library, scripts', '37', '2.1 MB', 'Kept'],
+  ['Starter files, motion, backgrounds, diagrams', '21', '0.6 MB', 'Kept'],
+];
+---
+<Base
+  title="Add Taste Skill to Claude on the web (claude.ai): tested upload"
+  description="We uploaded Taste Skill to claude.ai on 4 Dec 2026 and ran it in a chat. The upload steps, a ZIP recipe that fits, what the skill could and could not do there, and what we left untested."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-claude-ai/" aria-current="page">claude.ai</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Add Taste Skill to Claude on the web</h1>
+    <p class="lead">The full skill folder is too big to upload as it is. We cut it down, uploaded it to claude.ai on 4 December 2026, and asked Claude to build a page with it. Here is what worked and what the cut cost.</p>
+    <p class="muted small">Tested on a Max plan in Chrome, with repository commit 952435f (tasteskill 2.5.1). The pictures are screenshots of that account, cropped, with arrows added. Nothing else was changed.</p>
+
+    <section id="short">
+      <h2>The short version</h2>
+      <ol>
+        <li>The full folder has 1,631 files and 36.6 MB. Make a smaller ZIP with the <a class="inline-link" href="#zip">recipe below</a>: 99 files, 5.8 MB.</li>
+        <li>On claude.ai, open <b>Plugins</b> in the left sidebar and upload the ZIP. It appeared as <code class="i">design-taste-frontend</code>, ready to use.</li>
+        <li>We named the skill in the prompt. In the test chat, Claude ran the skill's own checking scripts, but the page came out without photos or a scroll animation, because those files were not in the ZIP.</li>
+      </ol>
+      <p>If you have Claude Code, the <a class="inline-link" href="/#install">normal install</a> gives you the whole skill, so use that for real work.</p>
+    </section>
+
+    <section id="zip">
+      <h2>Make a ZIP that fits</h2>
+      <p>Most of the size is the asset library. We kept the instructions, the scripts and the layout files, and left out the big image and component folders:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Folder</th><th scope="col">Files</th><th scope="col">Size</th><th scope="col">In our ZIP</th></tr></thead>
+          <tbody>{folders.map(([f, n, s, k]) => <tr><td>{f}</td><td>{n}</td><td>{s}</td><td class={k === 'Kept' ? 'yes' : ''}>{k}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>These commands build the same 99-file ZIP on macOS or Linux. We ran them and checked that the result matched the file we uploaded:</p>
+      <pre class="recipe" set:text={recipe} />
+      <p>The ZIP holds one folder, <code class="i">design-taste-frontend</code>, with <code class="i">SKILL.md</code> at its top. That is the layout claude.ai asks for.</p>
+    </section>
+
+    <section id="upload">
+      <h2>Upload it</h2>
+      <p>First check that <b>Code execution and file creation</b> is on under Settings, then Capabilities. <a class="inline-link" href={HELP} rel="noopener">Anthropic's help page</a> says skills need it.</p>
+      <p>The help page sends you to Customize, then Skills. On our account that menu was not there. The upload was under <b>Plugins</b> in the left sidebar instead, on a page called "Upload a plugin". Choose the ZIP and check the preview before you press Upload:</p>
+      <figure class="fig"><img src="/shots/web-1-upload.webp" width="960" height="655" alt="claude.ai Upload a plugin page with the ZIP chosen. Arrows point to the file name and size, the line saying a skill can be a .zip that contains a SKILL.md, and the preview showing the name design-taste-frontend" /></figure>
+      <p>The file we uploaded here is the 99-file ZIP plus 120 icon files, 219 files in all. We added the icons only to test the 200-file limit reported in <a class="inline-link" href={issue(243)} rel="noopener">issue 243</a>. It was accepted, so that limit did not apply to this upload. We did not test the full 1,631-file folder.</p>
+      <figure class="fig"><img src="/shots/web-2-added.webp" width="960" height="650" loading="lazy" alt="The plugin page after upload, with the message design-taste-frontend is added and ready to use. Arrows point to Can run code without asking, and to a Hooks section with one command hook" /></figure>
+      <h3>Two lines to read before you use it</h3>
+      <p><b>Can run code without asking.</b> The skill comes with Node scripts that check the page, and this line says claude.ai will run them without asking first.</p>
+      <p><b>Command hook.</b> The header of <code class="i">SKILL.md</code> sets a Stop hook that runs <code class="i">scripts/gate.mjs</code>, the skill's final check, with a 600-second limit. claude.ai shows it as "Runs a command when Claude finishes responding". We did not confirm whether claude.ai actually runs it after each reply.</p>
+    </section>
+
+    <section id="chat">
+      <h2>What happened in a test chat</h2>
+      <p>We started a new chat and sent one prompt:</p>
+      <div class="cmd plain"><code>Use the design-taste-frontend skill to build a one-page website for a small neighbourhood bakery called Crumb &amp; Co. Give me a single HTML file.</code></div>
+      <p>Claude worked for about 15 minutes. It ran the skill's copy check, took screenshots at 1440 and 390 pixels wide, ran the consistency check and the final check, and changed the page several times between runs. Then it reported that the photos were missing:</p>
+      <figure class="fig mid-shot"><img src="/shots/web-3-nophotos.webp" width="780" height="165" loading="lazy" alt="Claude's reply: There are no photos yet. The skill's photo library is not in this install and web access was blocked, so the skill fell back to a text-only page. Arrow points to the first sentence" /></figure>
+      <p>Two things caused that. The photo library was one of the folders we left out, and the chat could not fetch photos from the web. The final check also ended with three problems still open:</p>
+      <figure class="fig mid-shot"><img src="/shots/web-4-open.webp" width="780" height="290" loading="lazy" alt="Claude's reply listing three open problems: no scroll animation, the price section runs long on phones, and the phone order bar fades in. A second arrow points to a note that the sandbox blocked Google Fonts" /></figure>
+      <p>The missing scroll animation is also the cut's fault: the skill's moments live in <code class="i">assets/moments</code>, which our ZIP left out. The fonts problem is not about the ZIP. The checker could not load Google Fonts inside claude.ai, so its own screenshots used stand-in fonts.</p>
+      <p>This is the page it delivered, a single HTML file:</p>
+      <figure class="fig"><img src="/shots/web-5-result.webp" width="1275" height="636" loading="lazy" alt="The Crumb and Co page from the test chat: a cream navigation bar and a plain terracotta top screen with a serif headline, a short line about opening times and one Order a cake button, with no photo" /></figure>
+      <p>The prompt only gave a name, so Claude made up the prices, the opening hours and the order email, and said so in its reply. Give it your real details and photos if you want a usable page.</p>
+    </section>
+
+    <section id="trade-off">
+      <h2>What to add back</h2>
+      <p>If your page needs photos or the scroll moments, add <code class="i">assets/photos</code> (67 files, 12.1 MB) and <code class="i">assets/moments</code> (90 files, 2.3 MB) to the ZIP. That makes 256 files and about 22 MB. <b>We have not uploaded that version</b>, so we cannot say whether claude.ai accepts it.</p>
+      <p class="muted small">Not tested: the full folder, a larger ZIP than 219 files, adding the taste-skill marketplace on claude.ai (see the <a class="inline-link" href="/taste-skill-not-working/#claude-ai">sync error</a>), the Customize menu, other plans, and the help page's note that uploaded skills also load in Claude Code when you sign in with the same account.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors or with Anthropic. The official site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>

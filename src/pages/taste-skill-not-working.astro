@@ -11,7 +11,7 @@ const lookup = [
   ['No matching skills found for: minimalist-ui', 'That skill moved to another repository', '#moved-skill'],
   ['Unknown skill: taste-skill:design-taste-frontend', 'Broken SKILL.md in 2.1.0 and 2.1.1', '#unknown-skill'],
   ['Sync failed, or 1 plugin failed validation', 'Open bug on claude.ai', '#claude-ai'],
-  ['ZIP upload rejected', 'Too many files', '#claude-ai'],
+  ['ZIP upload rejected', 'The full folder is too big', '#claude-ai'],
   ['It runs, but the design looks poor', 'Old version, or a brief it is not built for', '#poor-design'],
 ];
 
@@ -31,6 +31,7 @@ const releases = [
         <a href="/#install">Install</a>
         <a href="/#screenshots">Screenshots</a>
         <a href="/taste-skill-not-working/" aria-current="page">Fixes</a>
+        <a href="/taste-skill-claude-ai/">claude.ai</a>
       </nav>
       <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
     </div>
@@ -100,11 +101,11 @@ const releases = [
       <p>This one is not your mistake, and there was no released fix on 3 December 2026. The report in <a class="inline-link" href={issue(200)} rel="noopener">issue 200</a> quotes the full error and its cause:</p>
       <figure class="fig small-shot"><img src="/shots/fix-7-issue200.webp" width="1260" height="444" loading="lazy" alt="Issue 200 text: the plugin requires .claude-plugin/plugin.json or strict false in marketplace.json. Arrows point to the error and the suggested fix" /></figure>
       <p>We checked the main branch. <code class="i">.claude-plugin/plugin.json</code> returns a 404, and <code class="i">marketplace.json</code> has no <code class="i">strict</code> setting, so the cause described there is still present. A fix is waiting in <a class="inline-link" href={`${REPO}/pull/203`} rel="noopener">pull request 203</a>. <a class="inline-link" href={issue(243)} rel="noopener">Issue 243</a> reports "1 plugin failed validation" for the same marketplace, which may be the same bug.</p>
-      <h3>Uploading a ZIP will not get around it</h3>
+      <h3>Uploading a ZIP: cut it down first</h3>
       <p>The person in issue 243 hit two upload limits: 30 MB and 200 files. We counted the installed skill folder alone, without the rest of the repository:</p>
       <figure class="fig"><img src="/shots/fix-6-size.webp" width="1834" height="248" loading="lazy" alt="Terminal: the skill folder holds 1631 files and 36601022 bytes. Arrows point to both numbers" /></figure>
-      <p>That is 1,631 files and 36.6 MB, over both reported limits. Trimming images can fix the size but not the file count. Until the fix is merged, use Claude Code, where the install above worked.</p>
-      <p class="muted small">We did not test claude.ai ourselves. The limits are as reported in issue 243.</p>
+      <p>That is 1,631 files and 36.6 MB, over both reported limits. On 4 December 2026 we uploaded a cut-down ZIP of 219 files to claude.ai and it was accepted, so the 200-file limit did not stop us. The trimmed skill works, but without its photos and scroll moments. Steps and a ZIP recipe are in <a class="inline-link" href="/taste-skill-claude-ai/">Add Taste Skill to Claude on the web</a>.</p>
+      <p class="muted small">We have not tested the marketplace sync on claude.ai or an upload of the full folder. The 30 MB limit is as reported in issue 243.</p>
     </section>
 
     <section id="poor-design">
