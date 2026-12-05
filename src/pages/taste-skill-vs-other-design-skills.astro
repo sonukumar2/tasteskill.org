@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+
+const measure = `import os, sys, yaml
+print(f"{'skill':<22}{'files':>7}{'MB':>7}{'SKILL.md words':>16}{'description chars':>19}")
+for d in sys.argv[1:]:
+    files = [os.path.join(r, f) for r, _, fs in os.walk(d, followlinks=True) for f in fs]
+    size = sum(os.path.getsize(f) for f in files)
+    text = open(os.path.join(d, "SKILL.md"), encoding="utf-8").read()
+    head = yaml.safe_load(text.split("---")[1])
+    print(f"{head['name']:<22}{len(files):>7}{size/1e6:>7.2f}{len(text.split()):>16}{len(head['description']):>19}")`;
+
+const skills = [
+  {
+    name: 'Taste Skill', id: 'design-taste-frontend', repo: 'Leonxlnx/taste-skill', commit: '952435f',
+    cmd: 'npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"',
+    files: '1,631', mb: '36.6', words: '4,683', desc: '904',
+    ships: 'Node scripts that screenshot and check the page in Chrome, 22 reference files, and a library of 1,594 assets: icons, photos, layouts, effects and moments.',
+    needs: 'Node and Chrome on your machine. The scripts use only Node\'s built-in modules.',
+    hooks: 'Yes. The SKILL.md header sets a Stop hook that runs scripts/gate.mjs, with a 600-second limit.',
+    license: 'MIT', stars: '125,696',
+  },
+  {
+    name: 'frontend-design', id: 'frontend-design', repo: 'anthropics/skills', commit: 'c82f95b',
+    cmd: 'npx skills add https://github.com/anthropics/skills --skill "frontend-design"',
+    files: '2', mb: '0.02', words: '1,516', desc: '204',
+    ships: 'One SKILL.md of written guidance and a license file. Nothing to run.',
+    needs: 'Nothing beyond your agent.',
+    hooks: 'No.',
+    license: 'Apache-2.0 (LICENSE.txt in the skill)', stars: '204,486 (the whole anthropics/skills repo)',
+  },
+  {
+    name: 'Impeccable', id: 'impeccable', repo: 'pbakaus/impeccable', commit: 'fd00b34',
+    cmd: 'npx skills add https://github.com/pbakaus/impeccable --skill "impeccable"',
+    files: '69', mb: '2.3', words: '1,719', desc: '589',
+    ships: '50 reference files, a launcher script, agent definitions, and a table of sub-commands such as critique and polish. Skill version 4.13.1.',
+    needs: 'Network access the first time: the launcher downloads its engine (version 0.1.35) from the project\'s GitHub releases into ~/.impeccable and checks it against SHA-256 sums shipped in the skill. No Node needed.',
+    hooks: 'Optional. $impeccable hooks on adds a design detector that runs after UI file edits. It is not on after install.',
+    license: 'Apache-2.0', stars: '122,170',
+  },
+  {
+    name: 'UI/UX Pro Max', id: 'ui-ux-pro-max', repo: 'nextlevelbuilder/ui-ux-pro-max-skill', commit: '81926e8',
+    cmd: 'npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill "ui-ux-pro-max"',
+    files: '88', mb: '3.8', words: '2,476', desc: '495',
+    ships: 'A Python search tool over 38 CSV files of styles, palettes, font pairings, UX rules and stacks. The repository has six more skills, such as brand and slides, that this install leaves out.',
+    needs: 'Python 3. The scripts import only the standard library and make no network calls (we read them).',
+    hooks: 'No.',
+    license: 'MIT', stars: '158,877',
+  },
+];
+---
+<Base
+  title="Taste Skill vs frontend-design vs Impeccable vs UI/UX Pro Max: measured"
+  description="We installed four frontend design skills side by side on 5 Dec 2026 and measured what each adds: files, size, words loaded, scripts, hooks and what they need to run."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-vs-other-design-skills/" aria-current="page">Compare</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Taste Skill vs frontend-design vs Impeccable vs UI/UX Pro Max</h1>
+    <p class="lead">We installed all four the same way, each into its own empty folder, on 5 December 2026. This page shows what each one put in the project, how much text your agent reads, and what it needs to run.</p>
+    <p class="muted small">Installed with skills CLI 1.10.0 for Claude Code on macOS. We did not compare the designs they produce: that needs the same brief run through each one, which is a separate test. The images are terminal recordings replayed in xterm.js, with arrows added.</p>
+
+    <section id="numbers">
+      <h2>What each install adds</h2>
+      <figure class="fig"><img src="/shots/cmp-1-measure.webp" width="1834" height="280" alt="Terminal table: frontend-design has 2 files, 0.02 MB, 1516 SKILL.md words and a 204-character description; impeccable 69 files, 2.32 MB, 1719 words, 589; design-taste-frontend 1631 files, 36.60 MB, 4683 words, 904; ui-ux-pro-max 88 files, 3.83 MB, 2476 words, 495. Arrows point to the smallest and largest" /></figure>
+      <details class="script"><summary>The script in the screenshot (measure.py)</summary><pre set:text={measure} /></details>
+      <p>Two columns matter for your agent's context, the text it holds while it works:</p>
+      <ul>
+        <li><b>Description characters</b> are read at the start of every session, for every skill you have installed, so the agent can decide when to use one. Taste Skill's is the longest at 904 characters, about four times frontend-design's.</li>
+        <li><b>SKILL.md words</b> are read when the skill is used. Taste Skill's 4,683 words are about three times frontend-design's 1,516. The other files are read only when SKILL.md sends the agent to them.</li>
+      </ul>
+      <p>That is how <a class="inline-link" href="https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview" rel="noopener">Anthropic describes skill loading</a>. We counted words and characters, not tokens.</p>
+    </section>
+
+    <section id="side-by-side">
+      <h2>Side by side</h2>
+      {skills.map((s) => (
+        <div class="table-wrap">
+          <table>
+            <caption class="cmp-cap">{s.name}</caption>
+            <tbody>
+              <tr><th scope="row">Install</th><td style="white-space:normal"><code class="i">{s.cmd}</code></td></tr>
+              <tr><th scope="row">Tested commit</th><td>{s.repo} at {s.commit}</td></tr>
+              <tr><th scope="row">Files, size</th><td>{s.files} files, {s.mb} MB</td></tr>
+              <tr><th scope="row">What it ships</th><td style="white-space:normal">{s.ships}</td></tr>
+              <tr><th scope="row">Needs to run</th><td style="white-space:normal">{s.needs}</td></tr>
+              <tr><th scope="row">Hooks</th><td style="white-space:normal">{s.hooks}</td></tr>
+              <tr><th scope="row">License</th><td>{s.license}</td></tr>
+              <tr><th scope="row">GitHub stars</th><td>{s.stars}, 5 Dec 2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+
+    <section id="uup-run">
+      <h2>What one of the scripts gives you</h2>
+      <p>UI/UX Pro Max is the only one of the four whose script we could run without a browser or a download. We gave its search tool the same bakery used in our <a class="inline-link" href="/taste-skill-claude-ai/#chat">claude.ai test</a>, from the folder we installed it into:</p>
+      <div class="cmd"><code>python3 .claude/skills/ui-ux-pro-max/scripts/search.py "neighbourhood bakery" --design-system -p "Crumb &amp; Co"</code></div>
+      <figure class="fig"><img src="/shots/cmp-2-uup.webp" width="1834" height="2200" loading="lazy" alt="Terminal: a recommended design system for Crumb and Co, with a Funnel 3-step conversion pattern, a Vibrant and Block-based style, warm brown and cream colours, Playfair Display SC with Karla, and Poor food photos plus Hidden hours under Avoid. Arrows point to the pattern, the fonts and the avoid line" /></figure>
+      <p>It returns a whole design system from its tables: a page pattern, a style, 16 colour tokens, a font pair, effects, things to avoid and a checklist. Some picks fit a bakery well, like the brown and cream palette and "Hidden hours" under Avoid. Others came from a looser match: the page pattern is a three-step sales funnel, and the style lists startups and gaming as its best fit.</p>
+      <p>We did not run the other three. Taste Skill's scripts work on a page in Chrome, and our home page shows <a class="inline-link" href="/#run">a run of them</a>. frontend-design has nothing to run. Impeccable's launcher downloads its engine on first use.</p>
+    </section>
+
+    <section id="pick">
+      <h2>Which one fits</h2>
+      <p>This follows from the numbers above, not from the quality of the designs, which we have not compared.</p>
+      <ul>
+        <li><b>You want the least overhead:</b> frontend-design. Two files, nothing to run, and the shortest description of the four.</li>
+        <li><b>You want a reviewer for UI you already have:</b> Impeccable, with sub-commands such as critique and polish. Allow the one-time engine download.</li>
+        <li><b>You want a design system picked from tables:</b> UI/UX Pro Max. Read its output before you use it, as the bakery run shows.</li>
+        <li><b>You build marketing sites and want them checked in a real browser:</b> Taste Skill. It is the heaviest by far, and it does not fit a claude.ai upload as it is (<a class="inline-link" href="/taste-skill-claude-ai/">our workaround</a>).</li>
+      </ul>
+      <p>Installing more than one adds every description to every session, and two design skills can give the agent instructions that clash. We did not test them together.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the authors of Taste Skill, frontend-design, Impeccable or UI/UX Pro Max. The official Taste Skill site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>

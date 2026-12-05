@@ -307,3 +307,10 @@ code.i { font-size: 0.9em; background: var(--raised); padding: 1px 6px; border-r
 .guide .script pre { overflow-x: auto; background: var(--term-bg); color: var(--term-ink); border-radius: 10px; padding: 16px; font-size: 13px; }
 .guide pre.recipe { overflow-x: auto; background: var(--term-bg); color: var(--term-ink); border-radius: 10px; padding: 16px; font-size: 13px; margin: 12px 0 16px; }
 .guide .mid-shot { max-width: 780px; }
+.guide .cmp-cap { caption-side: top; text-align: left; font: 500 18px/1.3 var(--sans, inherit); padding: 0 0 8px; color: var(--ink); }
+.guide #side-by-side .table-wrap { margin-bottom: 24px; }
+.guide #side-by-side th[scope="row"] { width: 9.5em; text-align: left; vertical-align: top; }
+.guide #side-by-side table { width: 100%; table-layout: fixed; }
+.guide #side-by-side td { white-space: normal; overflow-wrap: anywhere; }
+.guide #side-by-side td code { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .guide #side-by-side th[scope="row"] { width: 6.5em; } }
