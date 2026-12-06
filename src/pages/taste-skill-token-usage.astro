@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+
+const turns = `import json, sys
+ctx = []
+for line in sys.stdin:
+    d = json.loads(line)
+    if d.get("type") == "assistant":
+        u = d["message"]["usage"]
+        ctx.append(u["input_tokens"] + u["cache_creation_input_tokens"] + u["cache_read_input_tokens"])
+        print(f"turn {len(ctx)}: {ctx[-1]:,} input tokens")
+    if d.get("type") == "result":
+        print(f"reply: {d['result']!r}   cost: \${d['total_cost_usd']:.3f}")
+if len(ctx) > 1:
+    print(f"added by loading the skill: {ctx[-1] - ctx[0]:,} tokens")`;
+
+const cmd = 'claude -p "Load the design-taste-frontend skill with the Skill tool, do nothing else, then reply with only the word: done" --allowedTools Skill --setting-sources project --strict-mcp-config --no-session-persistence --output-format stream-json --verbose < /dev/null | python3 turns.py';
+
+const rows = [
+  ['frontend-design', '+71', '+2,916', '$0.089'],
+  ['UI/UX Pro Max', '+193', '+6,808', '$0.118'],
+  ['Impeccable', '+220', '+4,499', '$0.099'],
+  ['Taste Skill', '+322', '+11,035', '$0.156'],
+];
+---
+<Base
+  title="Taste Skill token usage, measured in Claude Code"
+  description="Taste Skill adds 322 tokens to every Claude Code session and 11,035 when it loads. Measured on 6 Dec 2026 against an empty folder and three other design skills, with the commands to check it yourself."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-token-usage/" aria-current="page">Tokens</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>How many tokens Taste Skill uses</h1>
+    <p class="lead">Installed but unused, it adds 322 tokens to each Claude Code session. Once it loads, it adds 11,035 more. We measured both in Claude Code on 6 December 2026, and ran the same test on three other design skills.</p>
+    <p class="muted small">Claude Code 2.1.335, model Opus 5.5, tasteskill 2.5.1 (commit 952435f). Other models count tokens differently. The images are terminal recordings replayed in xterm.js, with arrows added.</p>
+
+    <section id="load">
+      <h2>What loading the skill costs</h2>
+      <p>We asked Claude Code to load the skill and do nothing else, in a folder where it was the only skill installed. The usage report for each turn shows how many input tokens the model read:</p>
+      <figure class="fig"><img src="/shots/tok-1-live.webp" width="1834" height="312" alt="Terminal: turn 1 reads 33,399 input tokens and turn 2 reads 44,434. The reply is done, the run cost 0.153 dollars, and loading the skill added 11,035 tokens. Arrows point to the cost and the 11,035" /></figure>
+      <p>Turn 1 is the session before the skill loads. Turn 2 comes after it, so the 11,035 tokens are the skill's <code class="i">SKILL.md</code> plus the small tool call that fetched it. That text stays in the session from then on, and the model reads it again on every later turn. Claude Code caches it, so the repeats are cheaper than the first read.</p>
+      <p>Claude Code reported $0.153 for this two-turn run. For comparison, a one-turn session in the empty folder cost $0.071.</p>
+      <details class="script"><summary>The command and turns.py</summary><pre class="recipe" set:text={cmd} /><pre set:text={turns} /></details>
+      <p class="muted small">The flags keep the test clean: only skills in the project folder load, no MCP servers start, and nothing is saved to your session history.</p>
+    </section>
+
+    <section id="compare">
+      <h2>Compared with other design skills</h2>
+      <p>We ran the same two tests in four folders, each with one skill installed the same way as on our <a class="inline-link" href="/taste-skill-vs-other-design-skills/">comparison page</a>, and in an empty folder:</p>
+      <figure class="fig"><img src="/shots/tok-2-table.webp" width="1834" height="312" loading="lazy" alt="Terminal table of input tokens: empty folder 33,050 at the start of a session; frontend-design 33,121, plus 71, plus 2,916 when loaded; ui-ux-pro-max plus 193 and plus 6,808; impeccable plus 220 and plus 4,499; design-taste-frontend plus 322 and plus 11,035. Arrows point to frontend-design and design-taste-frontend" /></figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Skill</th><th scope="col">Every session</th><th scope="col">When loaded</th><th scope="col">Cost of the load run</th></tr></thead>
+          <tbody>{rows.map(([n, a, b, c]) => <tr><td>{n}</td><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>The "every session" cost is the skill's name and description, which Claude Code reads at the start so it knows when to use the skill. Taste Skill's is the largest of the four, but at 322 tokens it is about 1% of what an empty session already holds.</p>
+      <p>The bigger number is the load. Taste Skill's is 3.8 times frontend-design's, because its <code class="i">SKILL.md</code> has 4,683 words against 1,516.</p>
+    </section>
+
+    <section id="real-use">
+      <h2>What we did not measure</h2>
+      <p>These numbers cover loading the skill, not building a page with it. In real use the total is higher, by an amount we did not measure:</p>
+      <ul>
+        <li><code class="i">SKILL.md</code> sends the agent to its 22 reference files, 407 KB in all, when a step needs them.</li>
+        <li>Its scripts print results and take screenshots, and the agent reads those too.</li>
+        <li>Its Stop hook runs the final check when Claude finishes a reply.</li>
+      </ul>
+      <p>For scale, our <a class="inline-link" href="/taste-skill-claude-ai/#chat">claude.ai test build</a> of a short page ran for about 15 minutes. claude.ai did not show a token count for it.</p>
+    </section>
+
+    <section id="tips">
+      <h2>What this means in practice</h2>
+      <ul>
+        <li><b>Leaving it installed costs little.</b> 322 tokens a session. Removing it from projects that never build pages saves only that.</li>
+        <li><b>Loading it is the real cost.</b> 11,035 tokens come in at once and stay for the rest of the session. If you only need a quick fix, ask for it in a session where the skill has not loaded.</li>
+        <li><b>Measure your own setup.</b> Your plugins, MCP servers and <code class="i">CLAUDE.md</code> change the starting number. The command above works with any skill name.</li>
+      </ul>
+    </section>
+
+    <section id="method">
+      <h2>How we kept the numbers comparable</h2>
+      <p>Each skill was installed with <code class="i">npx skills add</code> into its own empty folder. For "every session", we sent the prompt "Reply with only the word: done" and read the first turn's input tokens. For "when loaded", we took turn 2 minus turn 1 of the run above.</p>
+      <p>Claude Code's own starting context changed by about 2,700 tokens between our first runs and later ones, in every folder alike, including the empty one. So the table compares only runs made in the same period. The load figures are differences within a single run, so that change does not affect them.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors or with Anthropic. The official site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>
