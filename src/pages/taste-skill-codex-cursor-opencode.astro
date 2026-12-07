@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+
+const install = 'npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend -a codex -a cursor -a opencode -y';
+
+const reads = [
+  ['.agents/skills', 'Yes', 'Yes', 'Yes'],
+  ['.claude/skills', 'No', 'Yes', 'Yes'],
+  ['~/.agents/skills', 'Yes', 'Not tested', 'Yes'],
+];
+---
+<Base
+  title="Taste Skill in Codex, Cursor and OpenCode: tested setup"
+  description="We installed Taste Skill for Codex, Cursor and OpenCode on 7 Dec 2026 and checked which folders each agent reads. One command covers all three, and Codex ignores a Claude Code install."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-codex-cursor-opencode/" aria-current="page">Codex, Cursor</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Set up Taste Skill in Codex, Cursor and OpenCode</h1>
+    <p class="lead">One install command puts the skill where all three agents look. We installed it on 7 December 2026, then checked what each agent could see, and found one folder Codex skips.</p>
+    <p class="muted small">Tested on macOS with skills CLI 1.10.1, Codex CLI 0.174.0, Cursor's agent CLI 2026.12.02, OpenCode 1.18.35 and tasteskill 2.5.1 (commit 952435f). We checked the command-line agents, not the Cursor editor or the Codex app. The images are terminal recordings replayed in xterm.js, with arrows added.</p>
+
+    <section id="install">
+      <h2>Install it for all three</h2>
+      <p>Run this in your project folder:</p>
+      <pre class="recipe" set:text={install} />
+      <figure class="fig"><img src="/shots/setup-1-install.webp" width="1834" height="312" alt="Terminal: the skills add command for codex, cursor and opencode prints one line, design-taste-frontend copied to ./.agents/skills/design-taste-frontend. An arrow points to that path" /></figure>
+      <p>All three agents share one folder, <code class="i">.agents/skills</code>, so the skill is copied once. We also installed for each agent on its own, in separate folders, and every time it went to the same place.</p>
+      <p>Add <code class="i">-g</code> to install for every project instead. That copies the skill to <code class="i">~/.agents/skills</code> in your home folder, again the same for all three.</p>
+    </section>
+
+    <section id="check">
+      <h2>Check that each agent sees it</h2>
+      <p>One command per agent, run in the project folder:</p>
+      <figure class="fig"><img src="/shots/setup-2-agents.webp" width="1834" height="536" loading="lazy" alt="Terminal: opencode debug skill lists design-taste-frontend; Codex's debug prompt-input output contains design-taste-frontend: tasteskill 2.5.1; cursor-agent lists design-taste-frontend. Arrows point to all three" /></figure>
+      <ul>
+        <li><b>OpenCode:</b> <code class="i">opencode debug skill</code> prints every skill it found, with its path.</li>
+        <li><b>Codex:</b> <code class="i">codex debug prompt-input hi</code> prints the text Codex would send to the model, and installed skills are listed in it. It worked without signing in.</li>
+        <li><b>Cursor:</b> we asked the agent, telling it not to use tools, so it could only answer from the skills it was given.</li>
+      </ul>
+      <p class="muted small">We ran the OpenCode and Codex checks with an empty home folder, so skills from our own setup did not show up in the list.</p>
+    </section>
+
+    <section id="claude-folder">
+      <h2>Already installed for Claude Code? Codex will not see it</h2>
+      <p>A Claude Code install puts the skill in <code class="i">.claude/skills</code>. We made a folder with only that and ran the same three checks:</p>
+      <figure class="fig"><img src="/shots/setup-3-claude.webp" width="1834" height="536" loading="lazy" alt="Terminal: with the skill only in .claude/skills, OpenCode still lists design-taste-frontend, Codex prints not in the prompt, and cursor-agent lists design-taste-frontend. Arrows point to the folder, the Codex line and the Cursor line" /></figure>
+      <p>OpenCode and Cursor found it. Codex did not. If you use Claude Code and Codex in the same project, run the install command above as well, so the skill is also in <code class="i">.agents/skills</code>.</p>
+      <p>All our results in one table. The first two folders are in the project; the last is in your home folder.</p>
+      <div class="table-wrap reads">
+        <table>
+          <thead><tr><th scope="col">Folder</th><th scope="col">Codex</th><th scope="col">Cursor</th><th scope="col">OpenCode</th></tr></thead>
+          <tbody>{reads.map(([f, a, b, c]) => <tr><td><code class="i">{f}</code></td><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="muted small">Cursor's global row is not tested: Cursor needs our signed-in home folder, which already holds other skills, so we could not give it a clean one.</p>
+    </section>
+
+    <section id="codex-plugin">
+      <h2>Codex only: the plugin route</h2>
+      <p>The repository is also a Codex plugin marketplace. These two commands install it for every project, under Codex's own folder rather than yours:</p>
+      <figure class="fig"><img src="/shots/setup-4-plugin.webp" width="1834" height="376" loading="lazy" alt="Terminal: codex plugin marketplace add Leonxlnx/taste-skill, then codex plugin add taste-skill@taste-skill, then the prompt check shows taste-skill:design-taste-frontend: tasteskill 2.5.1. An arrow points to that line" /></figure>
+      <p>Installed this way, the skill is named <code class="i">taste-skill:design-taste-frontend</code>. The plugin copy took 146 MB on disk, against 36.6 MB for the skill on its own, because the plugin brings the whole repository. Use one route or the other. With both, Codex listed the skill twice, once under each name, and every session reads both descriptions.</p>
+    </section>
+
+    <section id="use">
+      <h2>Does the agent use it without being told?</h2>
+      <p>We gave Cursor and OpenCode a plain prompt that did not name the skill:</p>
+      <div class="cmd plain"><code>Build a one-page website for a small neighbourhood bakery called Crumb &amp; Co. Put it in a single index.html file in this folder. Do not ask me questions; make reasonable choices and finish.</code></div>
+      <h3>Cursor</h3>
+      <p>Cursor opened the skill's <code class="i">SKILL.md</code> as its first step and then followed it. It started the final check with <code class="i">gate.mjs --start</code>, picked a hero layout and palette from the skill's lists, fetched and credited photos with the skill's <code class="i">photos.mjs</code>, and wrote the page:</p>
+      <figure class="fig"><img src="/shots/setup-5-cursor.webp" width="1200" height="750" loading="lazy" alt="The Crumb and Co page Cursor built: a green-accented nav, a full-width photo of loaves in a bread oven, the headline Bakery in Riverside, opening times and an Order a cake button" /></figure>
+      <p>It did not finish. Our Cursor account hit its usage limit after about 50 tool calls, before the final check ran, so this is the page at that point. Two things to know before you try it:</p>
+      <ul>
+        <li><b>It uses a lot of requests.</b> One page took more than our plan had left. Check your Cursor usage first.</li>
+        <li><b>It copied the skill's whole asset folder into the project,</b> 40 MB, next to the page. <code class="i">SKILL.md</code> says to do that when the folder is empty. Delete what the page does not use before you deploy.</li>
+      </ul>
+      <p class="muted small">Our first try without "Do not ask me questions" stopped after one question, because another skill installed on our machine told Cursor to ask first. Cursor read it from our Claude Code plugins folder.</p>
+      <h3>OpenCode</h3>
+      <p>We used OpenCode's free <code class="i">big-pickle</code> model, with no account. It also loaded the skill as its first step, without being asked. Then it started the final check, picked a scroll moment and fetched bakery photos with the skill's scripts, the same steps Cursor took.</p>
+      <p>It did not get to the page. After 30 minutes and 109 tool calls it had read the skill's references, copied the asset folder and fetched photos, but had not written <code class="i">index.html</code>, so we stopped it. Its context filled up twice along the way and it summarised itself to carry on. The skill asks for a lot of reading before the first line of the page, and that free model was too slow for it. We did not try a paid model in OpenCode.</p>
+    </section>
+
+    <section id="limits">
+      <h2>What we did not test</h2>
+      <ul>
+        <li><b>A Codex task.</b> We were not signed in to Codex, so we only checked that the skill is in its prompt, not that it uses it.</li>
+        <li><b>The final check hook.</b> <code class="i">SKILL.md</code> sets a Stop hook that runs <code class="i">scripts/gate.mjs</code>. That header is a Claude Code feature, and we did not check whether these agents act on it. The body of <code class="i">SKILL.md</code> also tells the agent to run the check itself, as <code class="i">node &lt;skill&gt;/scripts/gate.mjs index.html</code>, so if your agent stops without it, ask for that.</li>
+        <li><b>The Cursor editor, the Codex app and Windows.</b> We used the command-line agents on macOS.</li>
+      </ul>
+      <p>The skill's checking scripts need Node and Chrome on your machine in every agent, the same as in Claude Code.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors, Anthropic, OpenAI, Cursor or OpenCode. The official Taste Skill site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>

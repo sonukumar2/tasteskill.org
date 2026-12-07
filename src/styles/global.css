@@ -159,6 +159,7 @@ p { margin: 0 0 16px; }
 .cmd code { flex: 1; overflow-x: auto; white-space: pre; scrollbar-width: thin; }
 .cmd code::before { content: '$ '; color: var(--term-muted); }
 .cmd.plain code::before { content: ''; }
+.cmd.plain code { white-space: pre-wrap; }
 .copy {
   flex: none; height: 32px; padding: 0 10px; border-radius: 6px;
   background: rgba(239,233,222,0.08); color: var(--term-muted); border: 1px solid rgba(239,233,222,0.14);
@@ -314,3 +315,7 @@ code.i { font-size: 0.9em; background: var(--raised); padding: 1px 6px; border-r
 .guide #side-by-side td { white-space: normal; overflow-wrap: anywhere; }
 .guide #side-by-side td code { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .guide #side-by-side th[scope="row"] { width: 6.5em; } }
+
+.guide .reads table { table-layout:fixed; min-width:0; width:100% }
+.guide .reads th:first-child, .guide .reads td:first-child { width:38% }
+.guide .reads td, .guide .reads th { white-space:normal; overflow-wrap:anywhere }
