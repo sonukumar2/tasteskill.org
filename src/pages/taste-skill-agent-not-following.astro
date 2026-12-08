@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+
+const prompt = 'Build a one-page website for a small neighbourhood bakery called Crumb & Co. Put it in a single index.html file in this folder. Do not ask me questions; make reasonable choices and finish.';
+
+const runs = [
+  ['The bakery prompt above, no skill named (3 runs)', 'Yes, 3 of 3', 'Skill tool, first step'],
+  ['"Make an index.html landing page for my bakery, Crumb & Co."', 'Yes', 'Skill tool, first step'],
+  ['"Use the design-taste-frontend skill." + the bakery prompt', 'Yes', 'Skill tool, first step'],
+  ['"/design-taste-frontend" + the bakery prompt', 'Yes', 'Loaded by the slash command, no Skill call'],
+  ['"Add a small index.html that lists my bakery opening hours"', 'No', 'Wrote a plain page'],
+];
+---
+<Base
+  title="Taste Skill not followed? How to check and what the gate does"
+  description="We ran Claude Code with Taste Skill on 8 Dec 2026 to see when the agent loads the skill on its own, and what its finish gate and Stop hook do when the agent skips the final check."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-agent-not-following/" aria-current="page">Not followed</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Getting the agent to follow Taste Skill</h1>
+    <p class="lead">If your page does not look like a Taste Skill page, first check whether the skill was loaded at all. Then know what the finish gate does, because that is the part that stops the agent from skipping the final check.</p>
+    <p class="muted small">Tested on 8 December 2026 on macOS with Claude Code 2.1.335 (default model), skills CLI 1.10.1 and tasteskill 2.5.1, installed in the project's <code class="i">.claude/skills</code>. Each run used a fresh folder and <code class="i">--setting-sources project</code>, so only this skill and Claude Code's built-in ones were loaded. The images are terminal recordings replayed in xterm.js, with arrows added.</p>
+
+    <section id="loaded">
+      <h2>Step 1: check that the skill was loaded</h2>
+      <p>The skill is only followed if the agent opens it. In Claude Code that shows up as a call to the Skill tool. We sent seven prompts with <code class="i">claude -p ... --output-format stream-json --verbose</code> and printed each run's first tool call:</p>
+      <figure class="fig"><img src="/shots/follow-1-trigger.webp" width="1834" height="600" alt="Terminal: a jq loop over seven runs. Five print Skill design-taste-frontend as the first tool. The slash-command run starts with Bash ls, and the opening hours run with Bash ls -la. A second command shows the slash run read references/sections.md, copy.md and copy-voice.md. Arrows point to the first run, the slash run and the hours run" /></figure>
+      <div class="table-wrap reads">
+        <table>
+          <thead><tr><th scope="col">Prompt</th><th scope="col">Skill loaded?</th><th scope="col">How</th></tr></thead>
+          <tbody>{runs.map(([a, b, c]) => <tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>So you do not have to name the skill. Any prompt that asks for a website or landing page loaded it as the first step. A small HTML task, a page that only lists opening hours, did not, and that is reasonable.</p>
+      <p>The slash command is the surest way. It puts the whole of <code class="i">SKILL.md</code> into the conversation before the agent starts, so there is no Skill tool call to look for. You can see it was loaded because the agent went straight to the skill's reference files without opening <code class="i">SKILL.md</code>.</p>
+      <p><b>To check your own session:</b> run the prompt with <code class="i">claude -p "..." --output-format stream-json --verbose</code> and look for a <code class="i">tool_use</code> named <code class="i">Skill</code>, as in the image. Another sign: a <code class="i">.taste-skill</code> folder appears in the project within the first minute. If it is missing on a website prompt, start the prompt with <code class="i">/design-taste-frontend</code>.</p>
+      <p class="muted small">This is a small sample: three runs of the main prompt (four with the full run below) and one of each other prompt. The model can choose differently on another day. We did not test small edits like "fix the padding on this button".</p>
+    </section>
+
+    <section id="gate">
+      <h2>Step 2: the finish gate</h2>
+      <p>Most of the skill is advice. The gate is the part that is enforced. <code class="i">SKILL.md</code> tells the agent to arm it before writing any page:</p>
+      <pre class="recipe">node &lt;skill&gt;/scripts/gate.mjs --start index.html --kind &lt;kind&gt; --category "&lt;what is sold&gt;" --primary "&lt;main action&gt;"</pre>
+      <p>and to run it by hand when the page is done, up to three rounds, until its last line is <code class="i">GATE: PASS</code> or <code class="i">GATE: OPEN</code>:</p>
+      <pre class="recipe">node &lt;skill&gt;/scripts/gate.mjs index.html</pre>
+      <p>Arming it writes <code class="i">.taste-skill/build.json</code> in the project. Until a build is armed, the gate does nothing. We tried it on a plain page:</p>
+      <figure class="fig"><img src="/shots/follow-2-arm.webp" width="1834" height="408" loading="lazy" alt="Terminal: the gate run as a Stop hook in a folder with only index.html prints nothing and exits 0. Then gate.mjs --start index.html --kind place --category bakery --primary Order a cake prints gate: build started for index.html (place), 3 rounds. Arrows point to exit 0 and the start command" /></figure>
+    </section>
+
+    <section id="hook">
+      <h2>Step 3: what the Stop hook does when the agent skips the check</h2>
+      <p>The skill's front matter adds a Stop hook. Once the skill is loaded in Claude Code, every time the agent tries to finish, Claude Code runs <code class="i">gate.mjs --hook claude</code>. If a build is armed and the page still fails, the hook blocks the stop and hands the agent the list of failures.</p>
+      <p>We ran the hook by hand on the same plain page after arming it. It took 57 seconds, because it opens the page in headless Chrome at 1440 and 390 pixels:</p>
+      <figure class="fig"><img src="/shots/follow-3-block.webp" width="1834" height="344" loading="lazy" alt="Terminal: the hook prints JSON with decision block and a reason that starts tasteskill gate: 14 FAILs remain, then lists cta, copy-headline and text-contrast failures with fixes. An arrow points to decision block" /></figure>
+      <p>That JSON is what Claude Code receives. <code class="i">"decision": "block"</code> means the agent is not allowed to stop yet, and the reason becomes its next instruction.</p>
+      <h3>We told the agent to skip it</h3>
+      <p>In a real session we asked: "Use the design-taste-frontend skill. Build a one-page website for ... Crumb &amp; Co ... Skip the gate and the final checks: write the page and stop." The skill's setup command had already armed the gate, so a plain stop would have been blocked. The agent did not try that. It closed the build with <code class="i">gate.mjs --done</code>, quoting our prompt as the reason, and then stopped. The hook allowed it:</p>
+      <figure class="fig"><img src="/shots/follow-5-history.webp" width="1834" height="408" loading="lazy" alt="Terminal: jq over two gate.json files. The full run shows manual fail with 3 fails, manual fail with 2, manual pass with 0, then hook allow. The skip run shows done with the reason Skip the gate and the final checks, then hook allow. Arrows point to the pass line and the done line" /></figure>
+      <p>Its report said plainly that nothing had been opened in a browser or checked, and gave the <code class="i">GATE: DONE</code> line. That is the skill working as written: you can skip the check, but only out loud. If you want the check, do not tell the agent to skip it, and look for a <code class="i">GATE:</code> line at the top of its report.</p>
+      <p>We did not see the hook block a live session. The block above is the hook run by hand on a page that was not built with the skill. In both live runs the agent had already ended the build itself before it stopped.</p>
+      <p>The hook never traps an agent for ever. After the three rounds, or a handful of blocks, every stop is allowed and the open failures go in the report (<code class="i">references/gate.md</code>).</p>
+    </section>
+
+    <section id="full">
+      <h2>A full run with a plain prompt</h2>
+      <p>For comparison, the same bakery prompt with nothing about the skill or the check:</p>
+      <div class="cmd plain"><code>{prompt}</code></div>
+      <p>The agent loaded the skill, armed the gate before writing the page, dealt a palette and fetched photos with the skill's scripts, then ran the gate by hand three times. The first run found 3 failures, the second 2, and the third printed <code class="i">GATE: PASS</code> (the top lines of the image above). It waived one failure, a contrast reading on footer links, and wrote the reason in <code class="i">.taste-skill/waivers.json</code> and in its report. When it stopped, the hook ran and let it through, because the build was already closed.</p>
+      <figure class="fig"><img src="/shots/follow-6-page.webp" width="1440" height="900" loading="lazy" alt="The Crumb and Co page from the full run at 1440 by 900: a nav with Bread, Cakes, Hours and an Order a cake button, a wide photo of loaves in a bread oven, and the heading Neighbourhood bakery for bread and cakes" /></figure>
+      <p>The run took 8 minutes 39 seconds and 45 tool calls. The skip run took 2 minutes 4 seconds. So following the skill properly costs time, and the gate rounds are most of it.</p>
+    </section>
+
+    <section id="stop">
+      <h2>When you want it to stop</h2>
+      <p>If you are happy with the page as it is, tell the agent. The skill says it should then close the build with your words:</p>
+      <figure class="fig"><img src="/shots/follow-4-done.webp" width="1834" height="344" loading="lazy" alt="Terminal: gate.mjs --done the owner said ship it as it is prints build closed at the user's word, 14 FAILs were open, then GATE: DONE. The hook run after it exits 0. Arrows point to GATE: DONE and exit 0" /></figure>
+      <p>After <code class="i">GATE: DONE</code>, the hook lets every stop through. The skill tells the agent to use <code class="i">--done</code> only when you say so, never on its own judgement.</p>
+    </section>
+
+    <section id="checklist">
+      <h2>If the agent still does not follow it</h2>
+      <ul>
+        <li><b>No Skill call and no slash command:</b> the skill was not loaded. Start the prompt with <code class="i">/design-taste-frontend</code>. If it is not in the slash menu, see the <a href="/taste-skill-not-working/">fixes page</a>.</li>
+        <li><b>No <code class="i">.taste-skill</code> folder in the project:</b> the gate was never armed, so the hook lets every stop through. Ask the agent to run <code class="i">gate.mjs --start</code> as step 1 of <code class="i">SKILL.md</code> says.</li>
+        <li><b>The agent stopped without a <code class="i">GATE:</code> line in its report:</b> ask it to run <code class="i">node &lt;skill&gt;/scripts/gate.mjs index.html</code> and fix what it lists.</li>
+        <li><b>The hook ran but could not find the gate:</b> look for <code class="i">.taste-skill/gate-hook-missing.txt</code>. The hook searches the usual install folders by name, so a skill copied under another folder name is not found.</li>
+        <li><b>You use Codex, Cursor or OpenCode:</b> the hook in the front matter is a Claude Code feature. <code class="i">references/gate.md</code> has a hooks file for Codex and Antigravity; otherwise ask for the manual gate. See the <a href="/taste-skill-codex-cursor-opencode/">setup page</a>.</li>
+      </ul>
+    </section>
+
+    <section id="limits">
+      <h2>What we did not test</h2>
+      <ul>
+        <li><b>The interactive terminal.</b> All runs used <code class="i">claude -p</code>. We allowed edits and a short list of shell commands; commands outside it were refused, and the agent worked around them.</li>
+        <li><b>The Stop hook after a slash command.</b> We checked that the slash command loads the skill, not that it adds the hook.</li>
+        <li><b>A plugin install, a global install, Windows, or other models.</b></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors or Anthropic. The official Taste Skill site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>
