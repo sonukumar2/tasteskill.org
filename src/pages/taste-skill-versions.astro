@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+
+const check = 'ls .claude/skills/design-taste-frontend/scripts';
+const pin = 'npx skills add https://github.com/Leonxlnx/taste-skill/tree/v2.1.5 -s design-taste-frontend -a claude-code -y';
+const latest = 'npx skills add Leonxlnx/taste-skill -s design-taste-frontend -a claude-code -y';
+
+const sizes = [
+  ['v1', '2,936', '1'],
+  ['v2 (experimental)', '13,145', '1'],
+  ['2.0.0', '4,931', '29'],
+  ['2.1.0', '6,256', '38'],
+  ['2.1.5', '6,670', '39'],
+  ['2.5.0', '3,285', '1,617'],
+  ['2.5.1', '4,683', '1,631'],
+];
+
+const which = [
+  ['gate.mjs and consistency.mjs', '2.5.1'],
+  ['consistency.mjs, no gate.mjs', '2.5.0'],
+  ['draw.mjs and inspect.mjs', '2.0.0 to 2.1.5'],
+  ['No scripts folder, one big SKILL.md', 'Before 2.0.0'],
+];
+---
+<Base
+  title="Taste Skill versions: v1, v2 and 2.5 compared"
+  description="We compared every Taste Skill release in its git repository on 9 Dec 2026: what changed from v1 to v2 to 2.5.1, how big each one is, how to tell which you have, and why npx skills update can leave you on an old one."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-versions/" aria-current="page">Versions</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Taste Skill v1, v2 and 2.5: what changed</h1>
+    <p class="lead">The skill has kept one install name, <code class="i">design-taste-frontend</code>, through three very different versions. We went through the repository's tags to see what each one is, then installed an old one and tried to upgrade it.</p>
+    <p class="muted small">Checked on 9 December 2026 on macOS, on a fresh clone of the repository (latest commit 952435f, latest tag v2.5.1), with git and skills CLI 1.10.1. Counts come from the tagged files, not from the changelog. The images are terminal recordings replayed in xterm.js, with arrows added.</p>
+
+    <section id="short">
+      <h2>The short answer</h2>
+      <ul>
+        <li><b>2.5.1 is the current version</b> (7 November 2026). A plain install gets it.</li>
+        <li><b>2.5 is a rebuild, not an update of 2.1.</b> It builds company websites from a shared page kit and checks them in a real browser. 2.1 dealt art-direction sheets and also did app screens such as dashboards.</li>
+        <li><b>v1 and the old "v2 experimental" still exist,</b> under their own names, in a separate repository.</li>
+        <li><b>If you installed a pinned version, <code class="i">npx skills update</code> will not move you off it.</b> Run the install command again without the version.</li>
+      </ul>
+    </section>
+
+    <section id="tags">
+      <h2>Every release, from the tags</h2>
+      <p>The repository has nine release tags and two archive tags:</p>
+      <figure class="fig"><img src="/shots/ver-1-tags.webp" width="1834" height="664" alt="Terminal: git for-each-ref lists the tags by date, from archive/taste-skill-v1.9 and v2.0.0 on 2026-10-13 to v2.5.0 on 2026-11-05 and v2.5.1 on 2026-11-07. Then the number of SKILL.md files in the skills folder: 14 at v2.1.0 and 1 at v2.1.3. Arrows point to v2.0.0, v2.5.0 and the 1" /></figure>
+      <p>The two <code class="i">archive/</code> tags are old branches, tagged when 2.0.0 came out. Up to 2.1.2 the repository held 14 skills: the main one plus style skills, image skills and the older versions. From 2.1.3 it holds only one. The rest moved to <a href="https://github.com/Leonxlnx/taste-skill-classics" rel="noopener">taste-skill-classics</a> and <a href="https://github.com/Leonxlnx/imagegen-skills" rel="noopener">imagegen-skills</a>.</p>
+    </section>
+
+    <section id="size">
+      <h2>How big each version is</h2>
+      <p>We counted the words in <code class="i">SKILL.md</code> and the files in the skill's folder at each tag. The first two rows are the old versions as they were kept at 2.0.0:</p>
+      <figure class="fig"><img src="/shots/ver-2-size.webp" width="1834" height="376" loading="lazy" alt="Terminal: a table of version, tag, words, lines and files. v1 2936 words, 1 file; v2 experimental 13145 words, 1 file; v2.0.0 4931 words, 29 files; v2.1.0 6256, 38; v2.1.5 6670, 39; v2.5.0 3285, 1617; v2.5.1 4683, 1631. Arrows point to the v2.1.5 and v2.5.0 rows" /></figure>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Version</th><th scope="col">SKILL.md words</th><th scope="col">Files</th></tr></thead>
+          <tbody>{sizes.map(([v, w, f]) => <tr><td>{v}</td><td>{w}</td><td>{f}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>Two things stand out. The old experimental version put everything in one 13,000-word file, which the agent reads in full every time. And 2.5 has the shortest <code class="i">SKILL.md</code> of the 2.x line but 40 times the files: the detail moved into reference files, scripts, photos and page parts that the agent opens only when it needs them. On disk the folder grew from 2.4 MB at 2.1.5 to 39 MB at 2.5.</p>
+      <p class="muted small">For what that means in tokens per build, see <a href="/taste-skill-token-usage/">Token usage, measured</a>. We did not measure token use for the older versions.</p>
+    </section>
+
+    <section id="changes">
+      <h2>What changed in each version</h2>
+      <p>This part is from the repository's <code class="i">CHANGELOG.md</code> and the files at each tag. We did not build a page with each old version to compare results.</p>
+      <h3>Before 2.0.0: v1 and "v2 experimental"</h3>
+      <p>Until 12 October 2026 the default skill was one long file of rules with settings ("dials") for the agent to turn. It is now called <code class="i">design-taste-frontend-v2-experimental</code>. The original v1, about 2,900 words, is <code class="i">design-taste-frontend-v1</code>. Both run only when you call them by name.</p>
+      <h3>2.0.0 (13 Oct 2026): a new skill</h3>
+      <p>A new skill under the old name. It deals an art direction (idea, layout, type, palette, photos) from a library built from a study of 247 gallery sites, then checks the page with its own browser scripts, <code class="i">draw.mjs</code> and <code class="i">inspect.mjs</code>.</p>
+      <h3>2.1.x (19 to 25 Oct 2026): app screens, then one skill</h3>
+      <ul>
+        <li><b>2.1.0</b> added app screens (dashboards, settings, inboxes) and the groundwork for scroll scenes.</li>
+        <li><b>2.1.1</b> made the classic style skills opt-in and folded the redesign skill into the main one.</li>
+        <li><b>2.1.2</b> fixed a bug that stopped the skill loading in Claude Code at all (next section).</li>
+        <li><b>2.1.3</b> moved everything else out, leaving one skill. <b>2.1.4 and 2.1.5</b> are fixes.</li>
+      </ul>
+      <h3>2.5.0 (5 Nov 2026): a rebuild for company websites</h3>
+      <p>The 2.1 pipeline was replaced. Every page now starts from a shared starter page and layout kit, with eleven tested hero layouts. Shader effects and scroll scenes are kept for software, tech and gaming pages; cafes, shops and services get photographs and type. A new checker, <code class="i">consistency.mjs</code>, runs over 100 browser checks at four widths. App screens are no longer the focus: the description now talks only about websites.</p>
+      <h3>2.5.1 (7 Nov 2026): the finish gate</h3>
+      <p>Adds <code class="i">gate.mjs</code>, a final check that ends on one line, <code class="i">GATE: PASS</code> or <code class="i">GATE: FAIL</code>, and that Claude Code runs as a Stop hook. It also adds a copy checker for typical AI wording, an entrance on every hero, licensed stand-in photos for products, palettes chosen by trade, and accessibility and phone checks. We tested the gate in <a href="/taste-skill-agent-not-following/">When the agent does not follow it</a>.</p>
+    </section>
+
+    <section id="broken">
+      <h2>2.1.0 and 2.1.1 do not load in Claude Code</h2>
+      <p>The changelog for 2.1.2 says the description added in 2.1.0 broke the file's header, so Claude Code dropped the skill and said "Unknown skill". We parsed the header of each tagged <code class="i">SKILL.md</code> with a strict YAML parser:</p>
+      <figure class="fig"><img src="/shots/ver-5-yaml.webp" width="1834" height="280" loading="lazy" alt="Terminal: a YAML check of SKILL.md at five tags. v2.0.0, v2.1.2 and v2.5.1 print OK, name design-taste-frontend. v2.1.0 and v2.1.1 print ERROR, mapping values are not allowed here, line 3, column 840. Arrows point to the two errors" /></figure>
+      <p>Both versions fail at the same spot, a colon inside the description. If you are on either one, upgrade. We did not load 2.1.0 in Claude Code ourselves; the "Unknown skill" message is from the changelog.</p>
+    </section>
+
+    <section id="which">
+      <h2>Which version do you have?</h2>
+      <p>Look at the scripts folder of your install. For a Claude Code project install:</p>
+      <div class="cmd plain"><code>{check}</code></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">You see</th><th scope="col">Version</th></tr></thead>
+          <tbody>{which.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>We checked these against every tag. The first lines of <code class="i">SKILL.md</code> help too: 2.5.x names its version ("tasteskill 2.5.1"), while every 2.0 and 2.1 release says only "tasteskill v2". For Codex, Cursor and OpenCode the folder is <code class="i">.agents/skills</code> instead.</p>
+    </section>
+
+    <section id="upgrade">
+      <h2>Upgrading: the pinned-version trap</h2>
+      <p>You can install a given version by putting its tag in the GitHub address. We did that for 2.1.5 in an empty project:</p>
+      <pre class="recipe" set:text={pin} />
+      <figure class="fig"><img src="/shots/ver-3-pinned.webp" width="1834" height="728" loading="lazy" alt="Terminal: after installing from the v2.1.5 tree address, skills-lock.json holds ref v2.1.5. npx skills update -y prints All project skills are up to date, and SKILL.md still starts tasteskill v2, art direction. Arrows point to the ref, the up to date line and the old description" /></figure>
+      <p>The lock file <code class="i">skills-lock.json</code> records the tag as <code class="i">"ref": "v2.1.5"</code>. After that, <code class="i">npx skills update</code> said everything was up to date and left 2.1.5 in place, even though 2.5.1 was out. A pinned install stays pinned.</p>
+      <p>To move to the latest version, run the install again without the tag:</p>
+      <pre class="recipe" set:text={latest} />
+      <figure class="fig"><img src="/shots/ver-4-unpinned.webp" width="1834" height="408" loading="lazy" alt="Terminal: after the plain skills add, skills-lock.json has 0 ref lines, SKILL.md starts tasteskill 2.5.1, and the scripts folder has gate.mjs. Arrows point to all three" /></figure>
+      <p>The pin was gone from the lock file and the folder held 2.5.1. The old version was replaced, not mixed in: 2.1.5 has 33 files that 2.5.1 does not, and none of them were left behind. The folder held exactly the 1,631 files of 2.5.1, and the old <code class="i">draw.mjs</code> and <code class="i">inspect.mjs</code> were gone. From then on, <code class="i">npx skills update</code> follows the main branch.</p>
+      <p class="muted small">We ran these with an empty home folder and <code class="i">npm_config_loglevel=error</code>, so npm's own notices did not fill the screenshots. We did not have a real old unpinned install to update, so we did not see <code class="i">npx skills update</code> itself move a version forward.</p>
+    </section>
+
+    <section id="old">
+      <h2>Staying on an old version</h2>
+      <ul>
+        <li><b>A 2.x release:</b> install it from its tag, as above. Use 2.1.5 rather than 2.1.0 or 2.1.1, which do not load.</li>
+        <li><b>v1 or v2 experimental:</b> they are in <a href="https://github.com/Leonxlnx/taste-skill-classics" rel="noopener">taste-skill-classics</a> as <code class="i">design-taste-frontend-v1</code> and <code class="i">design-taste-frontend-v2-experimental</code>. <code class="i">npx skills add Leonxlnx/taste-skill-classics --list</code> listed both for us, with the classic style skills. Being different names, they can sit next to the current skill.</li>
+      </ul>
+      <p>2.1.5 still deals art directions and builds app screens. If dashboards were what you used it for, 2.5 is not a drop-in replacement.</p>
+    </section>
+
+    <section id="limits">
+      <h2>What we did not test</h2>
+      <ul>
+        <li><b>Building a page with each old version.</b> We compared files and the changelog, not results.</li>
+        <li><b>Upgrading the Claude Code plugin</b> (<code class="i">/plugin</code>). The plugin's manifest says 2.5.1; we did not try updating an older plugin install.</li>
+        <li><b>Installing v1 or v2 experimental.</b> We only listed them.</li>
+        <li><b>Windows.</b> We used macOS.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors or Anthropic. The official Taste Skill site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>
