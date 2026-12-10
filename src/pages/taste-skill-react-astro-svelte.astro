@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+
+const install = 'npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend -a claude-code -y';
+
+const rows = [
+  ['Time', '38 min', '21 min', '73 min'],
+  ['Tool calls (turns)', '90', '114', '158'],
+  ['Cost Claude Code reported', '$5.42', '$6.19', '$9.16'],
+  ['Final check', 'Passed, round 1', 'Passed, round 3 (8 fails, then 3)', 'Passed, round 1'],
+  ['Checks waived', '1 (at two widths)', '3', '0'],
+  ['Design kit copied', '2.0 MB, only the files used', '39 MB, the whole kit', '39 MB, the whole kit'],
+  ['Project settings changed', 'None', 'Tailwind import and Geist fonts removed', 'Adapter swapped, a package added'],
+  ['Checked against', 'The built page (dist)', 'next start on port 3000', 'The built page (build)'],
+];
+---
+<Base
+  title="Taste Skill in Astro, Next.js and SvelteKit projects: tested"
+  description="We gave Claude Code the same prompt with Taste Skill in a fresh Astro, Next.js and SvelteKit project on 10 Dec 2026. All three passed the final check. Next.js lost Tailwind and SvelteKit switched adapter."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-react-astro-svelte/" aria-current="page">Astro, Next, Svelte</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Taste Skill in Astro, Next.js and SvelteKit projects</h1>
+    <p class="lead">The skill says an existing project builds in its own stack. We tested that: three fresh projects, one prompt, and a look at every file the agent changed. All three pages passed the skill's final check, but two projects had settings changed along the way.</p>
+    <p class="muted small">Tested on 10 December 2026 on macOS with Claude Code 2.1.335 (Opus 5.5), tasteskill 2.5.1, Astro 7.4.14, Next.js 16.5.1 with React 19.3.1 and Tailwind 4.3.3, and SvelteKit 3.5.2 with Svelte 5.60.2. Each project came from its own starter command, unchanged. One run per project. The page images are headless Chrome screenshots; the file listings are terminal recordings replayed in xterm.js. Arrows added.</p>
+
+    <section id="setup">
+      <h2>What we ran</h2>
+      <p>We made each project with its official starter (<code class="i">npm create astro</code> with the minimal template, <code class="i">create-next-app</code> with the App Router and Tailwind, <code class="i">sv create</code> with the minimal template), committed it, and installed the skill into it:</p>
+      <pre class="recipe" set:text={install} />
+      <p>Then we gave Claude Code the same prompt in each folder. It does not name the skill or the framework:</p>
+      <div class="cmd plain"><code>Add a home page for a small coffee roaster called Ember Lane to this project. It sells fresh-roasted beans online and runs one tasting bar. Do not ask me questions; make reasonable choices and finish.</code></div>
+      <p>In all three, the agent's first step was to load the skill. It then read the project's <code class="i">package.json</code> and config before writing anything.</p>
+      <p class="muted small">We ran Claude Code with <code class="i">claude -p</code>, file edits allowed and shell commands limited to a list (node, npm, npx, cp, mkdir and a few read-only ones). No command was refused in any run.</p>
+    </section>
+
+    <section id="results">
+      <h2>The three pages</h2>
+      <p>All three came out with the same layout: a full-width photo under the nav, then the heading on the left and one line with the order button on the right. The photos, colours, fonts and words differ.</p>
+      <h3>Astro</h3>
+      <figure class="fig"><img src="/shots/stack-astro.webp" width="1440" height="760" alt="The Ember Lane page built in Astro: a photo of roasted beans pouring into a cooling tray, the heading Coffee roaster with its own tasting bar, and a green Order beans button" /></figure>
+      <h3>Next.js</h3>
+      <figure class="fig"><img src="/shots/stack-next.webp" width="1440" height="760" loading="lazy" alt="The Ember Lane page built in Next.js: a close photo of espresso pouring, the heading Coffee roaster with a tasting bar, and a red Order coffee beans button" /></figure>
+      <h3>SvelteKit</h3>
+      <figure class="fig"><img src="/shots/stack-svelte.webp" width="1440" height="760" loading="lazy" alt="The Ember Lane page built in SvelteKit: a photo of a roaster's sample trier full of green beans, and the heading Roastery and tasting bar in Stokes Croft. An arrow points to Stokes Croft" /></figure>
+      <p>The SvelteKit run gave the roaster an address, Stokes Croft in Bristol, which was not in our prompt. It marked the address as a guess in the code (<code class="i">data-assumed</code>), as the skill asks, but it is in the heading and the page title. All three runs also made up opening hours and prices and marked them the same way. Search for <code class="i">data-assumed</code> before you publish.</p>
+    </section>
+
+    <section id="numbers">
+      <h2>Side by side</h2>
+      <div class="table-wrap reads">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">Astro</th><th scope="col">Next.js</th><th scope="col">SvelteKit</th></tr></thead>
+          <tbody>{rows.map(([f, a, b, c]) => <tr><th scope="row">{f}</th><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="muted small">Cost is the <code class="i">total_cost_usd</code> figure Claude Code printed at the end of each run, at API prices. On a subscription you pay in usage limits instead. The three runs went at the same time on one machine, so the times are slower than one run on its own.</p>
+    </section>
+
+    <section id="astro">
+      <h2>Astro: one page file, and only the files it used</h2>
+      <figure class="fig"><img src="/shots/stack-astro-files.webp" width="1834" height="504" loading="lazy" alt="Terminal: git status shows index.astro and favicon.svg changed, plus new public/assets, credits.html and share.jpg. du shows public/assets is 2.0M, with an arrow. index.astro has 8 is:inline tags" /></figure>
+      <p>The agent changed only <code class="i">src/pages/index.astro</code> and the favicon. It did not touch <code class="i">astro.config.mjs</code> or <code class="i">package.json</code>. It ran <code class="i">astro build</code> and checked the built page in <code class="i">dist</code>, the way <code class="i">SKILL.md</code> says for a framework build.</p>
+      <p>It was also the only run that copied just the parts of the design kit the page needed, 2.0 MB, instead of the whole 39 MB folder.</p>
+      <p>The page is one full HTML document inside the <code class="i">.astro</code> file, with no layout or components. Its scripts and styles are marked <code class="i">is:inline</code> so Astro leaves them alone, and its stylesheet links are relative, like <code class="i">assets/system.css</code>. That works on the home page only. We copied the file to <code class="i">src/pages/about.astro</code> and built again:</p>
+      <figure class="fig"><img src="/shots/stack-astro-subpage.webp" width="1000" height="420" loading="lazy" alt="The same page served at /about/ with no styles at all: plain blue links, a broken image and a default serif heading. An arrow points to the heading" /></figure>
+      <p>At <code class="i">/about/</code> the browser asks for <code class="i">/about/assets/system.css</code>, which does not exist, so the page has no styles. If you reuse this page's head for more pages, change the links to start with <code class="i">/</code>.</p>
+    </section>
+
+    <section id="next">
+      <h2>Next.js: Tailwind was taken out</h2>
+      <figure class="fig"><img src="/shots/stack-next-files.webp" width="1834" height="696" loading="lazy" alt="Terminal: git status shows globals.css, layout.tsx and page.tsx changed and a new shots folder. du shows public/assets is 39M. git diff shows the line @import tailwindcss removed, with an arrow. next.config.ts has no output setting, with an arrow" /></figure>
+      <p>The agent rewrote <code class="i">app/page.tsx</code> as a React component and put the kit's stylesheets in <code class="i">app/layout.tsx</code>. It also removed <code class="i">@import "tailwindcss"</code> from <code class="i">app/globals.css</code> and the Geist fonts from the layout, and said so in its summary. It did not uninstall Tailwind.</p>
+      <p>The layout is shared by every page in the app, so this changes more than the home page. We added a test page with Tailwind classes (<code class="i">bg-red-500 p-8 text-white</code>) and built again:</p>
+      <figure class="fig"><img src="/shots/stack-next-tailwind.webp" width="600" height="120" loading="lazy" alt="The test page shows the words tailwind test as plain dark text on the kit's cream background, with no red box and no padding. An arrow points to the text" /></figure>
+      <p>The classes did nothing: the built CSS had no <code class="i">bg-red-500</code> rule, and the page picked up the kit's background instead. On a project that already uses Tailwind on other pages, those pages would lose their styles. Put the import back in <code class="i">globals.css</code> and check those pages if you keep this result.</p>
+      <p>The agent did not switch the project to a static export. <code class="i">SKILL.md</code> asks for <code class="i">output: 'export'</code> only when the brief asks for Next.js; here the project already existed, so it built normally, ran <code class="i">next start</code> and checked <code class="i">http://localhost:3000/</code>. This was the only project that failed the final check at first: 8 problems, then 3, then a pass on the third round. It also left a <code class="i">shots/</code> folder of check screenshots in the project root and did not add it, or <code class="i">.taste-skill/</code>, to <code class="i">.gitignore</code>.</p>
+    </section>
+
+    <section id="svelte">
+      <h2>SvelteKit: a new adapter, and no Svelte on the page</h2>
+      <figure class="fig"><img src="/shots/stack-svelte-files.webp" width="1834" height="888" loading="lazy" alt="Terminal: git status shows seven changed files including package.json and vite.config.ts. du shows static/assets is 39M, with an arrow. The vite.config diff swaps adapter-auto for adapter-static, with an arrow. +page.ts sets prerender true and csr false, with an arrow" /></figure>
+      <p>SvelteKit had the most changes. To get a built page the skill's checker could open, the agent:</p>
+      <ul>
+        <li><b>installed <code class="i">@sveltejs/adapter-static</code></b> and swapped it in for <code class="i">adapter-auto</code> in <code class="i">vite.config.ts</code>. The whole site now builds to static files in <code class="i">build/</code>.</li>
+        <li><b>added <code class="i">src/routes/+page.ts</code></b> with <code class="i">prerender = true</code> and <code class="i">csr = false</code>. The second line turns off Svelte's code in the browser for this page, so the kit's own scripts run on plain HTML. A comment in the file gives that reason.</li>
+        <li><b>put the kit's stylesheets, fonts and colours into <code class="i">src/app.html</code></b>, which every route in the app shares, so they load on every page.</li>
+      </ul>
+      <p>SvelteKit serves files from <code class="i">static/</code>, not <code class="i">public/</code>, and the agent put the kit there without being told. It copied the whole 39 MB kit, and it was the one run that added <code class="i">.taste-skill</code> and <code class="i">shots</code> to <code class="i">.gitignore</code>.</p>
+      <p>If your app runs on a server (form actions, server routes), the adapter swap matters: check it before you deploy. We did not test what it breaks.</p>
+    </section>
+
+    <section id="tips">
+      <h2>Before you run it on your own project</h2>
+      <ul>
+        <li><b>Commit first.</b> Then <code class="i">git status</code> and <code class="i">git diff</code> show you every file it touched, as above.</li>
+        <li><b>Check the shared files:</b> <code class="i">app/layout.tsx</code> and <code class="i">globals.css</code> in Next.js, <code class="i">src/app.html</code> and <code class="i">vite.config.ts</code> in SvelteKit. That is where the changes that affect other pages were.</li>
+        <li><b>Trim the kit.</b> Two of three runs copied all 39 MB of it into the public folder. Delete what the page does not load before you deploy.</li>
+        <li><b>Look for <code class="i">data-assumed</code></b> and replace the made-up hours, prices and addresses.</li>
+        <li><b>Expect a long run.</b> 21 to 73 minutes here, for one page.</li>
+      </ul>
+    </section>
+
+    <section id="limits">
+      <h2>What we did not test</h2>
+      <ul>
+        <li><b>A prompt that says to keep Tailwind or the current adapter.</b> We do not know if the agent would follow it.</li>
+        <li><b>Projects with real pages already in them.</b> Ours were fresh starters, so there was little of their own for the agent to reuse.</li>
+        <li><b>Vue, Nuxt, plain React with Vite, or the Next.js Pages Router.</b> The skill's description names Vue too.</li>
+        <li><b>A brief that asks for Next.js by name,</b> which <code class="i">SKILL.md</code> says should make a static export.</li>
+        <li><b>The SvelteKit adapter change on a server app,</b> and deploying any of the three.</li>
+        <li><b>More than one run per framework,</b> other agents than Claude Code, and Windows.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors, Anthropic, Astro, Vercel or Svelte. The official Taste Skill site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>
