@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+
+const install = 'npx skills add Leonxlnx/taste-skill -s design-taste-frontend -a claude-code -y';
+
+const prompts = [
+  ['Cafe', 'Build a one-page website for a neighbourhood cafe called Hollow Oak. It serves breakfast and coffee, opens 7am to 3pm, and takes table bookings by phone.'],
+  ['SaaS', 'Build a landing page for Tallyroll, a payroll app for teams of 5 to 50 people. It needs a hero, features, pricing with three plans, and a FAQ.'],
+  ['Portfolio', 'Build a portfolio site for Noor Vale, a freelance product photographer. Show selected work, a short about section, services and a contact form.'],
+  ['Event', 'Build a page for Margin, a two-day design conference in Lisbon. It needs the speakers, a schedule for both days, ticket prices and venue details.'],
+];
+
+const rows = [
+  ['Cafe', '68 min*', '$6.96', 'Pass', '4'],
+  ['SaaS', '24 min', '$5.56', 'Fail 2, 1, pass', '1'],
+  ['Portfolio', '31 min', '$5.77', 'Fail 9, 3, pass', '2'],
+  ['Event', '48 min', '$5.35', 'Fail 2, pass', '3'],
+];
+---
+<Base
+  title="Taste Skill example prompts, with the results"
+  description="Four real prompts (a cafe, a SaaS landing page, a portfolio and a conference) run in Claude Code with Taste Skill on 11 Dec 2026. Screenshots, time, cost, and what the final check reported."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-example-prompts/" aria-current="page">Example prompts</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Taste Skill example prompts, with the results</h1>
+    <p class="lead">Four short prompts, four empty folders, no follow-up messages. Below is what Claude Code built with Taste Skill for each one, how long it took, what it cost, and what the skill's final check said. All four passed, and all four made things up that you would have to replace.</p>
+    <p class="muted small">Tested on 11 December 2026 on macOS with Claude Code 2.1.335 (Opus 5.5) and tasteskill 2.5.1 (commit 952435f). One run per prompt. Page images are headless Chrome screenshots of the built pages, at 1440 px and 390 px wide; the numbers are a terminal recording replayed in xterm.js. Arrows added.</p>
+
+    <section id="setup">
+      <h2>What we ran</h2>
+      <p>Each prompt got its own empty folder with <code class="i">git init</code> and the skill installed into it:</p>
+      <pre class="recipe" set:text={install} />
+      <p>These are the four prompts. None of them names the skill. Each one ended with the same line: <i>Do not ask me questions; make reasonable choices and finish.</i></p>
+      <div class="table-wrap reads">
+        <table>
+          <thead><tr><th scope="col">Page</th><th scope="col">Prompt</th></tr></thead>
+          <tbody>{prompts.map(([n, p]) => <tr><th scope="row">{n}</th><td>{p}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>In all four runs the agent's first step was to load the skill. Every page came out as plain HTML, CSS and JavaScript, since there was no framework in the folder.</p>
+      <p class="muted small">We ran Claude Code with <code class="i">claude -p</code>, file edits allowed and shell commands limited to a list (node, npm, npx, cp, mkdir and a few read-only ones).</p>
+    </section>
+
+    <section id="results">
+      <h2>The four pages</h2>
+      <h3>Cafe: Hollow Oak</h3>
+      <figure class="fig"><img src="/shots/ex-cafe.webp" width="1440" height="900" alt="The Hollow Oak page: a full-width close photo of espresso pouring into a white cup, then the heading Neighbourhood breakfast and coffee cafe and a green Book a table button" /></figure>
+      <p>Warm stone colours, a green button and a full-width photo. The brief said bookings are by phone but gave no number, so the agent built a call-back form instead of a call button and said why. There is no address on the page, because none was given. It invented a 12-item menu with prices in pounds, chosen because "neighbourhood" is British spelling. Its 6 photos are free-licensed stand-ins of other places' coffee and food, credited on a separate <code class="i">credits.html</code>.</p>
+
+      <h3>SaaS: Tallyroll</h3>
+      <figure class="fig"><img src="/shots/ex-saas.webp" width="1440" height="900" loading="lazy" alt="The Tallyroll page: the heading Payroll app for teams of 5 to 50 on the left, three floating cards showing a pay run, a payslip and a direct deposit date in the middle, and a blue Start a free trial button on the right" /></figure>
+      <p>No photos at all. The pictures are mockups of Tallyroll's own screens, and the hero cards change every few seconds (we took this screenshot between changes). It chose three plans at $49, $129 and $229 a month and made Tallyroll a US payroll app, with Form 941 and W-2s. It also wrote an FAQ answer promising to pay late-filing penalties, which a real company would need to agree to.</p>
+
+      <h3>Portfolio: Noor Vale</h3>
+      <figure class="fig"><img src="/shots/ex-portfolio.webp" width="1440" height="900" loading="lazy" alt="The Noor Vale page: the heading Product photography for small brands in dark red on grey, and a large rounded photo of an iridescent green art glass vase with a small card over it" /></figure>
+      <p>This is the one to be careful with. A portfolio is meant to show the photographer's own work, and all 12 photos on the page, including the four in the work section, are free-licensed pictures by other people, mostly of museum objects like the art glass vase above. They are credited on a separate <code class="i">credits.html</code>, but the page itself presents them as Noor's work. The agent did warn about this in its final message. The page also says files arrive "5 working days after the shoot", which was never in the brief.</p>
+
+      <h3>Event: Margin</h3>
+      <figure class="fig"><img src="/shots/ex-event.webp" width="1440" height="900" loading="lazy" alt="The Margin page: the heading Margin, a design conference in Lisbon on pale blue, the dates 13 and 14 May 2027, a magenta Reserve a ticket button, and a photo of a brick hall with red seats" /></figure>
+      <p>It picked dates (13 and 14 May 2027), a street in Marvila, five ticket prices from €60 to €560, and eight speakers with names, roles and talk titles. All of them are made up, and so are its 7 photos: free-licensed pictures of other halls and streets. The agent warned that an invented name could match a real designer, and it declined to publish the page for that reason.</p>
+      <p>The portfolio and event pages have the same hero: heading and two buttons on the left, a rounded photo on the right with a small card over its bottom edge. The cafe and SaaS pages look different from each other and from those two.</p>
+    </section>
+
+    <section id="phones">
+      <h2>On a phone</h2>
+      <figure class="fig"><img src="/shots/ex-phones.webp" width="1560" height="844" loading="lazy" alt="The four pages side by side at 390 pixels wide: Hollow Oak, Tallyroll, Noor Vale and Margin. Each has a menu button and a full-width main button. An arrow points to the Tallyroll pay run card, where the payslip card covers its Review button" /></figure>
+      <p>All four fit 390 px with no sideways scroll, a menu button, and a full-width main button. On Tallyroll, the payslip card sits over the pay run card and hides its Review button. It is a picture of the app, not a real button, but it looks broken. The skill's layout check did not flag it.</p>
+    </section>
+
+    <section id="numbers">
+      <h2>Side by side</h2>
+      <div class="table-wrap reads tight">
+        <table>
+          <thead><tr><th scope="col">Page</th><th scope="col">Time</th><th scope="col">Cost</th><th scope="col">Final check</th><th scope="col">Waived</th></tr></thead>
+          <tbody>{rows.map(([n, t, c, g, w]) => <tr><th scope="row">{n}</th><td>{t}</td><td>{c}</td><td>{g}</td><td>{w}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="muted small">* The cafe run shared the machine with three other runs and lived through a full disk (see below), so its time is not comparable. The other three ran one at a time. The runs took 98 to 125 tool calls each. Cost is the <code class="i">total_cost_usd</code> figure Claude Code printed, at API prices; on a subscription you pay in usage limits instead.</p>
+      <figure class="fig"><img src="/shots/ex-checks.webp" width="1834" height="664" loading="lazy" alt="Terminal: the gate history for each folder. cafe passed on the first round with 4 waivers, with an arrow; saas failed 2 then 1 then passed; portfolio failed 9 then 3 then passed, with an arrow; event failed 2 then passed. Below, data-assumed counts of 12, 12, 4 and 3, and each assets folder is 37 to 40 MB" /></figure>
+      <p>Every run passed the final check, but every run also waived some of it. The waivers are written down with a reason in <code class="i">.taste-skill/waivers.json</code>, so you can read and judge them. Most were things like "a booking form does not need a photo". The cafe run passed the gate on its first round, but only because it had already run the same checks by hand several times and fixed or waived what they found.</p>
+      <p>The portfolio run tried to stop while the check was still running. The skill's stop hook sent it back, the check failed twice (9 problems, then 3), and it finished two minutes later. In its last message the agent said one speed check still failed: phones load 960 px photos to show them 342 px wide. We did not measure that ourselves.</p>
+    </section>
+
+    <section id="made-up">
+      <h2>What it made up</h2>
+      <p>The skill tells the agent to mark guessed facts with <code class="i">data-assumed</code> in the HTML, and all four did. They also listed their guesses in the final message. But the count above is lower than what was actually invented:</p>
+      <ul>
+        <li><b>Prices and plans:</b> menu prices, SaaS plans, ticket prices. All tagged.</li>
+        <li><b>Facts about the business:</b> hours, delivery times, a US-only tax scope, a street address, conference dates.</li>
+        <li><b>People:</b> eight speaker names and talk titles on the event page.</li>
+        <li><b>Promises:</b> the payroll FAQ's late-penalty promise, the portfolio's 5-day turnaround. The portfolio's file details (TIFF and JPEG at 2,000 px) were not tagged, as the agent said.</li>
+        <li><b>Contact:</b> every form and button opens an email to a placeholder address ending in <code class="i">.example</code>. None of the forms send anything.</li>
+      </ul>
+      <p>Before you show a result to anyone, search the HTML for <code class="i">data-assumed</code> and <code class="i">.example</code>, then read the agent's last message for the rest.</p>
+    </section>
+
+    <section id="disk">
+      <h2>Run them one at a time</h2>
+      <p>We started all four at once. Each run opens headless Chrome many times for its checks, and with four at the same time the Mac ran out of memory, swapped, and filled the disk. The SaaS run stopped after 8 minutes with "GATE: not run" and a clear note on what it could not finish. The portfolio and event runs died too. Only the cafe run survived.</p>
+      <p>We freed space and ran SaaS, portfolio and event again one after another. Those reruns are what this page shows. If you try several prompts, run them one at a time and keep a few GB free.</p>
+    </section>
+
+    <section id="tips">
+      <h2>What this means for your prompts</h2>
+      <ul>
+        <li><b>A two-line prompt is enough to get a finished page.</b> All four produced a full page that passed the checks, with no follow-up.</li>
+        <li><b>Expect 25 to 50 minutes and about $5 to $7 per page</b> at API prices.</li>
+        <li><b>Put the real facts in the prompt</b>: phone number, address, prices, names, what the form should do. We did not test this, but every gap in our prompts became an invented fact or a placeholder.</li>
+        <li><b>Bring your own photos for a portfolio.</b> Stand-ins are fine for a cafe draft. On a portfolio they would show someone else's work as yours.</li>
+        <li><b>Read <code class="i">waivers.json</code></b> to see what the check let through.</li>
+        <li><b>Trim the kit.</b> Each run copied 37 to 40 MB into <code class="i">assets/</code>.</li>
+      </ul>
+    </section>
+
+    <section id="limits">
+      <h2>What we did not test</h2>
+      <ul>
+        <li><b>The same prompt twice.</b> One run each, so we cannot say how much results vary.</li>
+        <li><b>Prompts with real facts, photos or a style named in them.</b></li>
+        <li><b>Prompts in a framework project.</b> See the <a href="/taste-skill-react-astro-svelte/">Astro, Next.js and SvelteKit page</a> for that.</li>
+        <li><b>Deploying the pages,</b> a full accessibility review, and any speed numbers beyond what the agents reported.</li>
+        <li><b>Other agents than Claude Code,</b> other models, and Windows.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors or Anthropic. The businesses and people on this page (Hollow Oak, Tallyroll, Noor Vale, Margin) were made up for the test. The official Taste Skill site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>

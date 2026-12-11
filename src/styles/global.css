@@ -319,3 +319,6 @@ code.i { font-size: 0.9em; background: var(--raised); padding: 1px 6px; border-r
 .guide .reads table { table-layout:fixed; min-width:0; width:100% }
 .guide .reads th:first-child, .guide .reads td:first-child { width:38% }
 .guide .reads td, .guide .reads th { white-space:normal; overflow-wrap:anywhere }
+
+.guide .reads.tight th:first-child, .guide .reads.tight td:first-child { width:24% }
+@media (max-width: 560px) { .guide .reads.tight th, .guide .reads.tight td { padding:10px 8px; font-size:13px } }
