@@ -1,0 +1,148 @@
+---
+import Base from '../layouts/Base.astro';
+
+const REPO = 'https://github.com/Leonxlnx/taste-skill';
+
+const install = 'npx skills add Leonxlnx/taste-skill -s design-taste-frontend -a claude-code -y';
+
+const prompts = [
+  ['German', 'Build a one-page website in German for Backstube Lenz, a small bakery in Freiburg. It sells sourdough bread and pastries, opens Tuesday to Saturday 7:00 to 14:00, and takes pre-orders by email at bestellung@backstube-lenz.example. All text on the site must be in German.'],
+  ['Japanese', 'Build a one-page website in Japanese for Menya Tsukishiro, a small ramen shop in Kanazawa. It serves shoyu and shio ramen, opens 11:00 to 15:00 and 17:30 to 21:00, closed Wednesdays, and has 12 counter seats with no reservations. All text on the site must be in Japanese.'],
+  ['Hindi', 'Build a one-page website in Hindi for Ankur Classes, a tuition centre in Jaipur. It teaches maths and science for classes 6 to 10, runs evening batches Monday to Saturday, and takes admission enquiries on WhatsApp (the number is not ready yet). All text on the site must be in Hindi.'],
+];
+
+const rows = [
+  ['German', 'de', 'Work Sans', '43 min', '$5.86', 'Fail 5, pass', '1'],
+  ['Japanese', 'ja', 'Shippori Mincho, Zen Kaku Gothic New', '49 min', '$6.35', 'Fail 2, pass', '3'],
+  ['Hindi', 'hi', 'Work Sans + Mukta', '21 min', '$4.57', 'Fail 1, 1, pass', '2'],
+];
+---
+<Base
+  title="Taste Skill for non-English sites: German, Japanese and Hindi tested"
+  description="We ran Taste Skill in Claude Code on three prompts for sites in German, Japanese and Hindi (12 Dec 2026). What it got right (lang, fonts), what its checks cannot read, and what to fix by hand."
+>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="/">tasteskill.org <small>guide</small></a>
+      <nav class="nav" aria-label="Site">
+        <a href="/#install">Install</a>
+        <a href="/taste-skill-not-working/">Fixes</a>
+        <a href="/taste-skill-non-english/" aria-current="page">Other languages</a>
+      </nav>
+      <a class="btn btn-secondary btn-sm" href={REPO} rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap guide">
+    <h1>Taste Skill for non-English sites: German, Japanese and Hindi</h1>
+    <p class="lead">Taste Skill works for sites in other languages. In our three tests it set the page language, picked fonts that have the right letters, and passed its own final check. But its copy check only knows English, so it cannot catch filler text in German, Japanese or Hindi. Some of its other checks misread these languages too.</p>
+    <p class="muted small">Tested on 12 December 2026 on macOS with Claude Code 2.1.335 (Opus 5.5) and tasteskill 2.5.1 (commit 952435f). One run per language. Page images are headless Chrome screenshots at 1440 px and 390 px wide; the terminal images are recordings replayed in xterm.js. Arrows added.</p>
+
+    <section id="setup">
+      <h2>What we ran</h2>
+      <p>Each prompt got its own empty folder with <code class="i">git init</code> and the skill installed:</p>
+      <pre class="recipe" set:text={install} />
+      <p>The prompts were written in English and asked for the site in another language. Each ended with <i>Do not ask me questions; make reasonable choices and finish.</i> None of them names the skill.</p>
+      <div class="table-wrap reads">
+        <table>
+          <thead><tr><th scope="col">Site</th><th scope="col">Prompt</th></tr></thead>
+          <tbody>{prompts.map(([n, p]) => <tr><th scope="row">{n}</th><td>{p}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>We ran Claude Code with <code class="i">claude -p</code>, one run at a time, with file edits allowed and shell commands limited to a list (node, npm, npx, cp, mkdir and a few read-only ones). In all three runs the agent loaded the skill first.</p>
+    </section>
+
+    <section id="results">
+      <h2>The three pages</h2>
+      <h3>German: Backstube Lenz</h3>
+      <figure class="fig"><img src="/shots/nl-de.webp" width="1440" height="900" alt="The Backstube Lenz page: a wide photo of loaves in an oven, then the heading Sauerteigbäckerei in Freiburg, the hours Dienstag bis Samstag von 7:00 bis 14:00 Uhr, and a green Brot vorbestellen button" /></figure>
+      <p>All the text is German, including the menu, the button labels and the photo credits page. It used German formats: <i>7:00 bis 14:00 Uhr</i> and prices like <i>5,40 €</i>. The long word <i>Sauerteigbäckerei</i> fits, and the kit's CSS has <code class="i">hyphens: auto</code>, which only works because the page says <code class="i">lang="de"</code>. It made up 12 products with prices and marked them as guesses in the code.</p>
+
+      <h3>Japanese: Menya Tsukishiro</h3>
+      <figure class="fig"><img src="/shots/nl-ja.webp" width="1440" height="900" loading="lazy" alt="The Menya Tsukishiro page: a wide photo of a bowl of dark shoyu ramen, then a serif Japanese heading about shoyu and shio ramen in Kanazawa, the hours, and a black button to see the opening hours" /></figure>
+      <p>The skill's own fonts have no Japanese characters, so the agent switched to Shippori Mincho for headings and Zen Kaku Gothic New for text, and said so. It wrote the shop name in kanji as 麺屋 月白, which was its own choice; the prompt only gave the romanised name. With no address and no reservations, the main button just jumps to the opening hours.</p>
+
+      <h3>Hindi: Ankur Classes</h3>
+      <figure class="fig"><img src="/shots/nl-hi.webp" width="1440" height="900" loading="lazy" alt="The Ankur Classes page: a wide photo of an empty classroom with desks and barred windows, then a Hindi heading about maths and science tuition in Jaipur and a dark red WhatsApp button" /></figure>
+      <p>The chosen font, Work Sans, has no Devanagari letters, so the agent added Mukta as a second font for the Hindi. That works, but numbers and Latin punctuation still come from Work Sans, so "6" and "10" look slightly different from the Hindi around them. Because the WhatsApp number was not ready, all four WhatsApp buttons link to <code class="i">wa.me/?text=…</code> with a Hindi message and no number. We checked the links in the HTML; we did not try them on a phone. The agent found only three usable photos, so it built a shorter page.</p>
+
+      <p>All three pages have the same first screen: a full-width photo, the heading on the left, one line and one button on the right. If you want something else, ask for it.</p>
+    </section>
+
+    <section id="phones">
+      <h2>On a phone</h2>
+      <figure class="fig"><img src="/shots/nl-phones.webp" width="1218" height="844" loading="lazy" alt="The three pages side by side at 390 pixels wide: German, Japanese and Hindi. Each has the logo, a menu button, a tall photo, the heading and a full-width button" /></figure>
+      <p>All three fit 390 px with no sideways scroll. The German compound word and the Hindi heading wrap cleanly. On the Japanese page the hours break between <i>11:00〜</i> and <i>15:00</i>, splitting one time range over two lines. It is readable, but a native designer would keep the range together.</p>
+    </section>
+
+    <section id="copy-check">
+      <h2>The copy check only reads English</h2>
+      <p>The skill's <code class="i">copy-lint.mjs</code> looks for filler words that models overuse, like "elevate", "seamless" and "unlock". It found nothing on our three pages. To see whether that means the copy was good or the check was blind, we wrote the same filler text in four languages and ran the check on each:</p>
+      <figure class="fig"><img src="/shots/nl-lint.webp" width="1834" height="792" loading="lazy" alt="Terminal: the English test page with Elevate your mornings, a seamless blend and Unlock the magic gets 1 FAIL for old slop words elevate, unlock, seamless, with an arrow. The same text in German, Japanese and Hindi each get 0 FAIL, 0 WARN, each with an arrow" /></figure>
+      <p>The English page fails. The German, Japanese and Hindi pages, with the same filler, pass with nothing to report. The Japanese one is counted as 3 words, because the check splits words on spaces and Japanese has none. So on a non-English page, a clean copy check tells you nothing. Read the text yourself, or have a native speaker read it.</p>
+    </section>
+
+    <section id="checks">
+      <h2>Other checks that misread these languages</h2>
+      <p>The final check (the "gate") passed on all three, but some of its findings only make sense in English:</p>
+      <figure class="fig"><img src="/shots/nl-checks.webp" width="1834" height="600" loading="lazy" alt="Terminal: all three pages have the right html lang (de, ja, hi). The German report says Brot vorbestellen does not start with a verb, with an arrow. The Japanese and Hindi reports each say the h1 has 0 words, with arrows" /></figure>
+      <ul>
+        <li><b>Buttons must start with a verb.</b> German puts the verb last (<i>Brot vorbestellen</i>), so the German button got a warning. It is correct German; ignore it.</li>
+        <li><b>The heading has "0 words".</b> The heading check does not count Japanese or Hindi words. On the Hindi page this was a fail at first, and the agent waived it with that reason.</li>
+        <li><b>The skip link is not found.</b> Both pages have a "skip to content" link in their own language (本文へ移動, मुख्य सामग्री पर जाएँ). The check did not recognise them and warned that there was no skip link.</li>
+        <li><b>The heading length test.</b> The gate pads the heading to 48 characters to see if it still fits. 48 Japanese characters are about twice as wide as 48 Latin letters, so the Japanese run waived it. The German run waived the same test too.</li>
+        <li><b>The language check is narrow.</b> The check that the text matches <code class="i">lang</code> knows only 9 European languages (English, German, French, Spanish, Italian, Dutch, Swedish, Danish, Portuguese), going by the source of <code class="i">consistency.mjs</code>. It can never warn on a Japanese or Hindi page. We did not trigger it.</li>
+      </ul>
+      <p>All the waivers are written down with a reason in <code class="i">.taste-skill/waivers.json</code>, so you can check them.</p>
+    </section>
+
+    <section id="fonts">
+      <h2>Japanese fonts: edit the text and one character changes</h2>
+      <p>The Japanese run trimmed its Google Fonts link to the 262 characters the page uses, with the <code class="i">text=</code> setting. The agent reported that the full fonts came as 55 files (589 KB) for this page; we did not measure that. We did measure the trimmed link: 3 font files, 111 KB in total. That is a good saving.</p>
+      <p>The catch: any character that is not in the list falls back to another font. We copied the page and changed 醤油 (shoyu) to 味噌 (miso) in the heading. 噌 was not on the original page:</p>
+      <figure class="fig"><img src="/shots/nl-subset.webp" width="1020" height="326" loading="lazy" alt="Two crops of the Japanese heading. Top: the original with shoyu, all in one serif font. Bottom: the edited copy with miso, where an arrow points to the character 噌, drawn in a heavier fallback font than the characters around it" /></figure>
+      <p>噌 comes out in a heavier fallback font. If you change Japanese (or Chinese) text later, update the <code class="i">text=</code> list in the font link too, or remove it and accept the bigger download.</p>
+    </section>
+
+    <section id="numbers">
+      <h2>Side by side</h2>
+      <div class="table-wrap reads tight">
+        <table>
+          <thead><tr><th scope="col">Site</th><th scope="col">lang</th><th scope="col">Fonts</th><th scope="col">Time</th><th scope="col">Cost</th><th scope="col">Final check</th><th scope="col">Waived</th></tr></thead>
+          <tbody>{rows.map(([n, l, f, t, c, g, w]) => <tr><th scope="row">{n}</th><td>{l}</td><td>{f}</td><td>{t}</td><td>{c}</td><td>{g}</td><td>{w}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="muted small">Cost is the <code class="i">total_cost_usd</code> figure Claude Code printed, at API prices; on a subscription you pay in usage limits instead.</p>
+      <p>As in our <a href="/taste-skill-example-prompts/">English example prompts</a>, every run made things up: 12 prices on the German and Japanese pages, made-up batch times on the Hindi page, and stand-in photos from Wikimedia Commons of other bakeries, ramen shops and classrooms (8, 10 and 3 photos). The guesses are marked with <code class="i">data-assumed</code> in the HTML (12, 12 and 11 marks). No page has a street address, because no prompt gave one.</p>
+    </section>
+
+    <section id="tips">
+      <h2>Tips for a non-English site</h2>
+      <ul>
+        <li><b>Say the language in the prompt.</b> "All text on the site must be in German" was enough to get <code class="i">lang</code>, buttons, labels and the credits page in that language.</li>
+        <li><b>Check the font has your script.</b> For Japanese and Hindi the agent noticed the kit fonts had no glyphs and added others. Look at the result in a browser anyway.</li>
+        <li><b>Do not trust a clean copy check.</b> It only knows English filler words. Have a native speaker read the copy.</li>
+        <li><b>Ignore English-only warnings</b> like "start with a verb" or "0 words" when the text is correct in your language.</li>
+        <li><b>Japanese or Chinese: watch the font list.</b> If the font link has <code class="i">text=</code>, update it after every copy change.</li>
+        <li><b>Give real facts.</b> Prices, hours, address and phone numbers you leave out get invented.</li>
+      </ul>
+    </section>
+
+    <section id="limits">
+      <h2>What we did not test</h2>
+      <ul>
+        <li><b>Prompts written in the other language.</b> All three prompts were in English.</li>
+        <li><b>Right-to-left languages</b> such as Arabic or Hebrew, and Chinese and Korean.</li>
+        <li><b>Whether the copy reads well to a native speaker.</b> We checked the language, not the quality of the writing.</li>
+        <li><b>The WhatsApp links on a real phone,</b> and how the full Japanese fonts load without the trimmed list.</li>
+        <li><b>The same prompt twice,</b> other agents than Claude Code, other models, and Windows.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p class="fine">tasteskill.org is an independent, educational site. It is not affiliated with the Taste Skill authors or Anthropic. The businesses on this page (Backstube Lenz, Menya Tsukishiro, Ankur Classes) were made up for the test. The official Taste Skill site is <a href="https://tasteskill.dev" rel="noopener">tasteskill.dev</a>. <a href="/">Back to the guide</a></p>
+    </div>
+  </footer>
+</Base>
